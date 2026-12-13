@@ -1,0 +1,1626 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>海湖國小照片轉影片產生器</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+--bg:#f2f6f8;--card:#fff;--ink:#17202a;--muted:#64748b;--line:#e2e8f0;
+--soft:#f5f8fa;--blue:#2563eb;--cyan:#0891b2;--violet:#6d28d9;
+--warn-bg:#fff8e6;--warn-ink:#92400e;--warn-line:#fde68a;
+--ok:#15803d;--bad:#dc2626;--shadow:0 10px 30px rgba(15,40,70,.08);
+--hero:linear-gradient(120deg,#e3e7ff 0%,#e8f4ff 55%,#d9f4fb 100%);
+--head-bg:rgba(255,255,255,.94);
+}
+body.dark{
+--bg:#0d1520;--card:#16202e;--ink:#e8eef6;--muted:#9db0c3;--line:#2a3a4d;
+--soft:#1b2939;--warn-bg:#33270f;--warn-ink:#fcd34d;--warn-line:#6b5518;
+--shadow:0 10px 30px rgba(0,0,0,.35);
+--hero:linear-gradient(120deg,#232a52 0%,#17334f 55%,#0e3a47 100%);
+--head-bg:rgba(13,21,32,.94);
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);
+font-family:"Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;
+padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{cursor:not-allowed;opacity:.55}
+:focus-visible{outline:3px solid rgba(37,99,235,.45);outline-offset:2px}
+
+/* header — mirrors reference */
+header{position:sticky;top:0;z-index:40;background:var(--head-bg);backdrop-filter:blur(8px);
+border-bottom:1px solid var(--line)}
+.head-in{max-width:1360px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;
+justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:clamp(18px,2.6vw,24px)}
+.brand .film{color:var(--violet);display:grid;place-items:center}
+.brand .grad{background:linear-gradient(90deg,#5b3df0,#2563eb 55%,#0891b2);
+-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.head-btns{display:flex;gap:10px}
+.chip-btn{min-height:42px;padding:8px 16px;border:1px solid var(--line);border-radius:10px;
+background:var(--soft);font-weight:700;display:inline-flex;align-items:center;gap:7px}
+.chip-btn:hover{border-color:#b6c6d8}
+
+.wrap{max-width:1360px;margin:0 auto;padding:26px 20px 10px}
+.hero{background:var(--hero);border-radius:20px;padding:clamp(24px,4vw,44px);
+box-shadow:var(--shadow);margin-bottom:28px}
+.hero h1{margin:0 0 14px;font-size:clamp(25px,4vw,38px);line-height:1.25;font-weight:900}
+.hero p{margin:0 0 20px;color:var(--muted);font-size:clamp(15px,2vw,18px);line-height:1.75;max-width:900px}
+body.dark .hero p{color:#b9c9da}
+.hero .badges{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.hero .badge{background:rgba(255,255,255,.88);border:1px solid rgba(90,130,190,.45);color:#274b73;
+padding:6px 12px;border-radius:999px;font-size:13.5px;font-weight:700}
+body.dark .hero .badge{background:rgba(255,255,255,.08)}
+.white-btn{min-height:44px;padding:10px 18px;border:0;border-radius:10px;background:#fff;color:#17202a;
+font-weight:800;box-shadow:0 3px 10px rgba(30,60,110,.15);display:inline-flex;gap:8px;align-items:center}
+
+.grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:26px;align-items:start}
+.col{display:grid;gap:26px;min-width:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;
+padding:clamp(20px,3vw,30px);box-shadow:var(--shadow)}
+.card h2{margin:0 0 6px;font-size:clamp(19px,2.6vw,23px);font-weight:900}
+.card .sub{color:var(--muted);font-size:14px;line-height:1.65;margin:0 0 16px}
+.rule{border:0;border-top:1px solid var(--line);margin:16px 0 20px}
+label.f{display:block;font-weight:800;font-size:14.5px;margin:16px 0 8px}
+label.f:first-of-type{margin-top:0}
+input[type=text],input[type=password],textarea,select{width:100%;min-height:46px;padding:11px 13px;
+border:1px solid var(--line);border-radius:10px;background:var(--card)}
+textarea{line-height:1.65;resize:vertical}
+::placeholder{color:#9aa9ba}
+
+/* step 1 */
+.key-box{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:18px}
+.key-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.key-top b{font-size:14.5px}
+.key-top a{color:var(--violet);font-weight:800;text-decoration:none;font-size:14px;padding:8px 2px}
+.key-row{display:flex;gap:10px}
+.key-wrap{position:relative;flex:1;min-width:0}
+.key-wrap input{padding-right:48px}
+.eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:40px;height:40px;
+border:0;background:transparent;font-size:18px;border-radius:8px}
+.btn{min-height:46px;padding:10px 18px;border-radius:10px;border:1px solid var(--line);
+background:var(--card);font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn:hover{border-color:#aebfd2}
+.btn.primary{background:linear-gradient(90deg,#5b3df0,#2563eb 60%,#0891b2);color:#fff;border:0}
+.btn.big{width:100%;min-height:56px;font-size:17px;border-radius:12px;margin-top:20px}
+.warn{margin-top:14px;background:var(--warn-bg);border:1px solid var(--warn-line);
+color:var(--warn-ink);border-radius:10px;padding:12px 14px;font-size:13.5px;line-height:1.65}
+.status{margin-top:10px;font-size:14px;font-weight:700;min-height:20px;line-height:1.75}
+.status.ok{color:var(--ok)}.status.bad{color:var(--bad)}.status.info{color:var(--muted)}
+.status a{color:inherit;font-weight:900;text-decoration:underline;text-underline-offset:3px}
+
+/* step 2 upload */
+.drop{border:2px dashed #c3d2e0;border-radius:16px;background:var(--soft);text-align:center;
+padding:38px 18px;cursor:pointer;transition:.15s}
+.drop:hover,.drop.over{border-color:var(--blue);background:rgba(37,99,235,.06)}
+.drop .ic{font-size:42px;line-height:1;color:#8aa2b8}
+.drop p{margin:14px 0 6px;font-weight:700}
+.drop small{color:var(--muted);line-height:1.6;display:block}
+.photo-tools{display:none;flex-wrap:wrap;gap:8px;margin-top:16px;align-items:center}
+.photo-tools.show{display:flex}
+.photo-tools .btn{min-height:42px;padding:8px 13px;font-size:14px}
+.stats{margin-left:auto;font-weight:800;font-size:14px;color:var(--muted)}
+.stats b{color:var(--blue);font-size:17px}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;margin-top:14px}
+.thumb{position:relative;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--soft)}
+.thumb.dragging{opacity:.4}
+.thumb img{width:100%;height:76px;object-fit:cover;display:block;pointer-events:none}
+.thumb .no{position:absolute;top:5px;left:5px;background:rgba(10,20,35,.72);color:#fff;
+font-size:12px;font-weight:800;border-radius:999px;padding:2px 8px}
+.thumb .del{position:absolute;top:3px;right:3px;width:36px;height:36px;border:0;border-radius:50%;
+background:rgba(10,20,35,.72);color:#fff;font-size:16px;line-height:1}
+.thumb .mv{display:flex}
+.thumb .mv button{flex:1;min-height:36px;border:0;background:var(--card);font-size:15px}
+.thumb .mv button:hover{background:var(--soft)}
+.thumb .nm{font-size:11px;color:var(--muted);padding:4px 7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* settings */
+.set-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.pace{display:flex;flex-wrap:wrap;gap:8px}
+.pace button{min-height:44px;padding:9px 14px;border-radius:999px;border:1px solid var(--line);
+background:var(--card);font-weight:800;font-size:14px}
+.pace button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.slider-row{display:flex;align-items:center;gap:14px;margin-top:6px}
+.slider-row input[type=range]{flex:1;min-height:40px;accent-color:var(--blue)}
+.slider-val{font-weight:900;font-size:18px;min-width:86px;text-align:right}
+.estimate{margin-top:16px;background:var(--soft);border:1px solid var(--line);border-radius:12px;
+padding:14px 16px;line-height:1.7;font-size:14.5px}
+.estimate b{color:var(--blue);font-size:19px}
+.estimate .over{color:var(--bad);font-weight:800}
+.checks{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:8px}
+.checks label{display:inline-flex;align-items:center;gap:9px;min-height:44px;font-weight:700;cursor:pointer}
+.checks input{width:22px;height:22px;accent-color:var(--blue)}
+.progress{display:none;margin-top:18px}
+.progress.show{display:block}
+.progress .bar{height:14px;border-radius:999px;background:var(--soft);border:1px solid var(--line);overflow:hidden}
+.progress .fill{height:100%;width:0;background:linear-gradient(90deg,#5b3df0,#0891b2);transition:width.3s}
+.progress .txt{margin-top:8px;font-size:14px;font-weight:700;color:var(--muted)}
+
+/* step 4 preview */
+.preview-col{position:sticky;top:84px}
+.stage{background:var(--soft);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+canvas#screen{width:100%;display:block;background:#0b1622;aspect-ratio:16/9}
+canvas#screen[hidden]{display:none}
+canvas#screen.portrait{aspect-ratio:9/16;max-height:640px;margin:0 auto;width:auto;max-width:100%}
+canvas#screen.square{aspect-ratio:1/1;max-height:560px;margin:0 auto;width:auto;max-width:100%}
+.empty{padding:52px 22px;text-align:center}
+.empty .ic{font-size:52px;color:#8aa2b8}
+.empty h3{margin:16px 0 8px;font-size:19px}
+.empty p{margin:0 auto;color:var(--muted);line-height:1.75;max-width:420px}
+.transport{display:none;padding:14px 16px 16px;background:var(--card)}
+.transport.show{display:block}
+.timeline{height:34px;display:flex;align-items:center;cursor:pointer}
+.timeline .track{height:8px;flex:1;border-radius:999px;background:var(--line);overflow:hidden}
+.timeline .fill{height:100%;width:0;background:linear-gradient(90deg,#5b3df0,#0891b2)}
+.t-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.t-row .btn{min-height:44px;padding:9px 14px;font-size:14.5px}
+.time{font-variant-numeric:tabular-nums;font-weight:800;color:var(--muted);margin-left:auto;font-size:14px}
+.scene-now{margin-top:10px;font-size:14px;color:var(--muted);line-height:1.65}
+.scene-now b{color:var(--ink)}
+.export-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.export-row .btn{flex:1;min-width:150px}
+#exportResult{display:none;margin-top:14px}
+#exportResult.show{display:block}
+#exportResult video{width:100%;border-radius:12px;background:#000}
+.script-list{display:grid;gap:10px;max-height:430px;overflow:auto;padding-right:4px;margin-top:6px}
+.script-item{display:flex;gap:12px;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--card)}
+.script-item img{width:74px;height:52px;object-fit:cover;border-radius:8px;flex:none}
+.script-item .body{flex:1;min-width:0}
+.script-item .cap{font-size:12.5px;font-weight:900;color:var(--blue);margin-bottom:5px}
+.script-item textarea{min-height:44px;padding:8px 10px;font-size:14px}
+.hint{font-size:13.5px;color:var(--muted);line-height:1.7}
+
+/* step 5 */
+#socialOut{display:none;margin-top:14px}
+#socialOut.show{display:block}
+#socialText{min-height:190px}
+.row-btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.row-btns .btn{flex:1;min-width:140px}
+
+footer{text-align:center;color:var(--muted);padding:34px 20px 44px;font-size:14px;line-height:1.9}
+footer a{color:var(--violet);font-weight:700}
+
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(8,16,28,.55);display:none;z-index:80;
+align-items:center;justify-content:center;padding:18px}
+.modal.show{display:flex}
+.modal-box{background:var(--card);border-radius:18px;max-width:640px;width:100%;max-height:86vh;
+overflow:auto;padding:28px;box-shadow:var(--shadow)}
+.modal-box h2{margin:0 0 14px}
+.modal-box ol{line-height:1.9;padding-left:22px;margin:0 0 14px}
+.modal-box p{line-height:1.8;color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+transform:translateX(-50%) translateY(20px);background:#17202a;color:#fff;padding:13px 20px;
+border-radius:12px;font-weight:800;opacity:0;pointer-events:none;transition:.25s;z-index:90;
+max-width:92vw;text-align:center;box-shadow:var(--shadow)}
+.toast.show{opacity:1;transform:translateX(-50%)}
+
+/* mode switch + teacher guide */
+.mode-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.mode-tabs button{min-height:64px;padding:10px 8px;border:1.5px solid var(--line);border-radius:12px;
+background:var(--card);font-weight:800;line-height:1.45;font-size:15px}
+.mode-tabs button small{display:block;font-weight:600;color:var(--muted);font-size:12.5px;margin-top:2px}
+.mode-tabs button.on{border-color:var(--blue);background:rgba(37,99,235,.08);color:var(--blue)}
+.mode-tabs button.on small{color:inherit;opacity:.8}
+.mode-panel p.lead{margin:0 0 6px;line-height:1.75;font-size:14.5px}
+.guide{margin-top:26px}
+.guide-grid{display:grid;grid-template-columns:1fr 1fr;gap:26px;align-items:start}
+.guide h3{margin:0 0 8px;font-size:19px;font-weight:900}
+.guide .who{color:var(--muted);font-size:14px;line-height:1.7;margin:0 0 14px}
+.steps{counter-reset:st;list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.steps li{counter-increment:st;position:relative;padding:14px 16px 14px 58px;background:var(--soft);
+border:1px solid var(--line);border-radius:12px;line-height:1.75;font-size:14.5px}
+.steps li::before{content:counter(st);position:absolute;left:14px;top:14px;width:30px;height:30px;
+border-radius:50%;background:linear-gradient(135deg,#5b3df0,#0891b2);color:#fff;font-weight:900;
+display:grid;place-items:center;font-size:15px}
+.steps b.t{display:block;font-size:15.5px;margin-bottom:2px}
+.steps a{color:var(--violet);font-weight:800}
+code.inline{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:1px 7px;
+font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;word-break:break-all}
+.faq{margin-top:16px;display:grid;gap:8px}
+.faq details{border:1px solid var(--line);border-radius:12px;padding:12px 16px;background:var(--card)}
+.faq summary{font-weight:800;cursor:pointer;min-height:28px;line-height:1.6}
+.faq details p{margin:8px 0 2px;color:var(--muted);line-height:1.75;font-size:14px}
+.compare{width:100%;border-collapse:collapse;font-size:14px;line-height:1.6}
+.compare th,.compare td{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}
+.compare th{background:var(--soft);font-weight:900}
+.admin-box{margin-top:16px;border:1.5px dashed #b6c6d8;border-radius:14px;padding:16px;background:var(--soft)}
+.admin-box h4{margin:0 0 8px;font-size:15.5px}
+.admin-box p{margin:0 0 10px;line-height:1.75;font-size:14px;color:var(--muted)}
+@media (max-width:960px){
+.guide-grid{grid-template-columns:1fr}
+.compare,.compare tbody,.compare tr,.compare td,.compare th{display:block;width:100%}
+.compare thead{display:none}
+.compare tr{border:1px solid var(--line);border-radius:12px;margin-bottom:10px;padding:6px 4px}
+.compare td{border:0;padding:6px 12px}
+.compare td::before{content:attr(data-l) "：";font-weight:900}
+}
+@media (max-width:560px){.mode-tabs{grid-template-columns:1fr}.mode-tabs button{min-height:52px}}
+
+@media (max-width:960px){
+.grid{grid-template-columns:1fr}
+.preview-col{position:static;order:-1}
+/* on phones keep steps in order: preview after step3 is confusing, so put preview last via order on wrapper */
+.preview-col{order:2}
+}
+@media (max-width:560px){
+.wrap{padding:18px 14px 6px}
+.head-in{padding:10px 14px}
+.key-row{flex-direction:column}
+.set-grid{grid-template-columns:1fr}
+.thumbs{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}
+.stats{margin-left:0;width:100%}
+.time{margin-left:0;width:100%}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header>
+<div class="head-in">
+<div class="brand">
+<span class="film" aria-hidden="true">
+<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/></svg>
+</span>
+<span class="grad">海湖國小照片成果轉影片產生器</span>
+</div>
+<div class="head-btns">
+<button class="chip-btn" id="helpBtn" type="button">📖 說明</button>
+<button class="chip-btn" id="darkBtn" type="button">🌙 暗色模式</button>
+</div>
+</div>
+</header>
+
+<main class="wrap">
+<section class="hero">
+<h1>📸 智慧自動化，照片成果一秒轉精美影片！</h1>
+<p>上傳活動照片紀錄，智慧分析將自動識別照片中發生的故事、編寫流暢中文旁白與字幕，並搭配精彩的 Ken Burns 動效與背景音樂，自動把照片成果轉換成專業的剪輯影片！專為學校活動設計，一次支援大量照片。</p>
+<div class="badges">
+<span class="badge">支援 30–50 張以上活動照片</span>
+<span class="badge">最多 100 張</span>
+<span class="badge">大量照片批次／抽樣分析</span>
+<span class="badge">學校共用版：老師免申請金鑰</span>
+<span class="badge">老師也可自備個人金鑰</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:10px">
+<button class="white-btn" id="helpBtn2" type="button">📖 觀看使用說明</button>
+<a class="white-btn" href="#teacherGuide" style="text-decoration:none">🔑 老師申請金鑰教學</a>
+<a class="white-btn" href="#schoolGuide" style="text-decoration:none">🏫 學校共用版設定</a>
+</div>
+</section>
+
+<div class="grid">
+<div class="col">
+
+<!-- Step 1 -->
+<section class="card" aria-labelledby="s1">
+<h2 id="s1">🔑 Step 1: 選擇使用方式</h2>
+<p class="sub">兩種方式都可以用：學校共用版由學校統一保管金鑰，老師不用申請；想用自己額度的老師，也可以貼自己的個人金鑰。</p>
+<hr class="rule">
+<div class="mode-tabs" role="tablist" aria-label="使用方式">
+<button type="button" data-mode="school" class="on" role="tab" aria-selected="true">🏫 學校共用版<small>老師免金鑰，服務網址已預填，只需學校代碼</small></button>
+<button type="button" data-mode="personal" role="tab" aria-selected="false">👩‍🏫 老師個人金鑰<small>用自己的 Gemini 額度</small></button>
+<button type="button" data-mode="template" role="tab" aria-selected="false">📝 免金鑰範本<small>不用 AI，照片不離開裝置</small></button>
+</div>
+
+<div class="mode-panel" id="schoolPanel">
+<p class="lead"><b>老師不用申請、不用貼金鑰。</b>學校的 Gemini 金鑰放在學校自己的後端服務裡，這個網頁只會把照片送到學校服務、再由它轉交 Gemini。服務網址已經預先填好，老師只需輸入學校代碼即可。</p>
+<label class="f" for="proxyUrl">學校共用服務網址（已預先填好，老師不用修改）</label>
+<input type="text" id="proxyUrl" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" inputmode="url">
+<label class="f" for="schoolCode">學校代碼</label>
+<div class="key-row">
+<div class="key-wrap">
+<input type="password" id="schoolCode" placeholder="輸入資訊組提供的學校代碼…" autocomplete="off" aria-label="學校代碼">
+<button class="eye" id="codeEyeBtn" type="button" aria-label="顯示或隱藏學校代碼">👁️</button>
+</div>
+<button class="btn" id="testSchoolBtn" type="button">測試連線</button>
+</div>
+<div class="status info" id="schoolStatus">服務網址已預先填好。請輸入學校代碼後點「測試連線」，成功即可上傳照片分析；老師完全不用碰金鑰。</div>
+<div class="warn">🏫 <b>為什麼金鑰不能直接寫進這個網頁？</b>網頁程式任何人都看得到，把學校金鑰寫進來等於公開金鑰，會被別人拿去用掉額度。所以共用版的做法是：金鑰只放在學校後端（Google Apps Script 或 Cloudflare Worker），網頁裡永遠沒有金鑰。設定方法見下方<a href="#schoolGuide">學校共用版設定教學</a>，資訊組做一次就好。</div>
+</div>
+
+<div class="mode-panel" id="personalPanel" hidden>
+<div class="key-box">
+<div class="key-top">
+<b>API 授權金鑰 (Gemini API Key)</b>
+<a href="https://aistudio.google.com/api-keys" target="_blank" rel="noopener">申請免費金鑰 ↗</a>
+</div>
+<div class="key-row">
+<div class="key-wrap">
+<input type="password" id="apiKey" placeholder="貼上你在 Google AI Studio 複製的金鑰…" autocomplete="off" aria-label="Gemini API 金鑰">
+<button class="eye" id="eyeBtn" type="button" aria-label="顯示或隱藏金鑰">👁️</button>
+</div>
+<button class="btn" id="testKeyBtn" type="button">測試連線</button>
+</div>
+<div class="status info" id="keyStatus">還沒有金鑰？下方有一步一步的<a href="#teacherGuide">老師申請金鑰教學</a>，約 3 分鐘可以完成，免費。</div>
+<div class="warn">💡 <b>安全提醒：</b>金鑰只留在這個分頁的記憶體中，不會儲存、也不會上傳到任何第三方伺服器；分析時只會把縮小後的照片直接送到 Google Gemini。關閉分頁後金鑰即消失，請勿在公用電腦上使用，也不要把金鑰傳到 LINE 群組或截圖分享。</div>
+</div>
+</div>
+
+<div class="mode-panel" id="templatePanel" hidden>
+<p class="lead"><b>完全不用金鑰、不用 AI。</b>系統用活動名稱與描述套用主題範本編寫旁白，照片完全不會離開這台裝置。適合先試流程，或不確定學生照片能否送交 AI 分析時使用；旁白會比較制式，之後可以逐張手動修改。</p>
+</div>
+
+<label class="f" for="modelSel">分析模型（學校共用版與個人金鑰共用此設定）</label>
+<select id="modelSel">
+<option value="gemini-2.5-flash" selected>Gemini 2.5 Flash（推薦，速度與品質平衡）</option>
+<option value="gemini-2.5-flash-lite">Gemini 2.5 Flash-Lite（更快、更省額度）</option>
+<option value="gemini-2.0-flash">Gemini 2.0 Flash</option>
+</select>
+</section>
+
+<!-- Step 2 -->
+<section class="card" aria-labelledby="s2">
+<h2 id="s2">📸 Step 2: 上傳活動照片紀錄</h2>
+<hr class="rule">
+<div class="drop" id="drop" role="button" tabindex="0" aria-label="上傳活動照片">
+<div class="ic" aria-hidden="true">🖼️</div>
+<p>將您的活動照片拖曳至此處，或點擊進行上傳</p>
+<small>支援 PNG、JPG、WEBP 格式，支援 30–50 張以上活動照片，最多 100 張<br>可分多次加入；上傳後可拖曳縮圖或用左右箭頭排序</small>
+</div>
+<input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp" multiple hidden>
+<div class="photo-tools" id="photoTools">
+<button class="btn" id="addMoreBtn" type="button">＋ 再加入照片</button>
+<button class="btn" id="sortNameBtn" type="button">依檔名排序</button>
+<button class="btn" id="reverseBtn" type="button">順序反轉</button>
+<button class="btn" id="clearBtn" type="button">全部清除</button>
+<span class="stats" id="photoStats"></span>
+</div>
+<div class="thumbs" id="thumbs"></div>
+<div class="row-btns">
+<button class="btn" id="demoBtn" type="button">先載入 30 張範例照片試做看看</button>
+</div>
+<p class="hint">範例照片是系統即時繪製的示意圖（海湖帆船與海豚主題），用來測試大量照片的排序、節奏與匯出；正式使用時請換上活動實拍照片。</p>
+</section>
+
+<!-- Step 3 -->
+<section class="card" aria-labelledby="s3">
+<h2 id="s3">✍️ Step 3: 活動主題說明（可選）</h2>
+<hr class="rule">
+<label class="f" for="titleInput">活動名稱／標題</label>
+<input type="text" id="titleInput" placeholder="例如：海湖國小三甲 micro:bit 創意實作課" maxlength="60">
+<label class="f" for="descInput">活動詳細描述（讓系統寫出更精準的腳本）</label>
+<textarea id="descInput" rows="4" placeholder="例如：小朋友第一次使用 micro:bit 編寫光感應警報器，從一開始的接線排錯，到最後成功發光發聲的開心過程。"></textarea>
+
+<label class="f">影片節奏（每張照片停留時間）</label>
+<div class="pace" id="paceBtns">
+<button type="button" data-sec="2">⚡ 快速節奏 2 秒／張</button>
+<button type="button" data-sec="3.5" class="on">🎬 標準節奏 3.5 秒／張</button>
+<button type="button" data-sec="5">💛 慢速感動 5 秒／張</button>
+</div>
+<div class="slider-row">
+<input type="range" id="secRange" min="1.5" max="6" step="0.5" value="3.5" aria-label="每張照片停留秒數">
+<span class="slider-val" id="secVal">3.5 秒／張</span>
+</div>
+<div class="estimate" id="estimate">上傳照片後，這裡會自動估算影片總長度。</div>
+
+<div class="set-grid">
+<div>
+<label class="f" for="ratioSel">影片比例</label>
+<select id="ratioSel">
+<option value="16:9" selected>16:9 橫式（YouTube／簡報）</option>
+<option value="9:16">9:16 直式（Reels／限時動態）</option>
+<option value="1:1">1:1 方形（社群貼文）</option>
+</select>
+</div>
+<div>
+<label class="f" for="bgmSel">背景音樂（系統即時合成，免版權煩惱）</label>
+<select id="bgmSel">
+<option value="happy" selected>活潑輕快</option>
+<option value="calm">溫馨抒情</option>
+<option value="march">熱血進行曲</option>
+<option value="none">無音樂</option>
+</select>
+</div>
+<div>
+<label class="f" for="analyzeSel">大量照片分析方式</label>
+<select id="analyzeSel">
+<option value="auto" selected>自動（依張數批次／抽樣）</option>
+<option value="batch">逐批分析全部（每批 8 張）</option>
+<option value="sample">快速抽樣（最多 16 張）</option>
+<option value="template">不用 AI，用主題範本編寫</option>
+</select>
+</div>
+<div>
+<label class="f" for="qualitySel">匯出畫質</label>
+<select id="qualitySel">
+<option value="0.75">快速匯出（約 960p）</option>
+<option value="1" selected>標準高畫質（1280p）</option>
+<option value="1.5">Full HD（1920p，檔案較大）</option>
+</select>
+</div>
+</div>
+
+<div class="checks">
+<label><input type="checkbox" id="subCheck" checked> 顯示字幕</label>
+<label><input type="checkbox" id="ttsCheck"> 預覽時中文語音旁白</label>
+<label><input type="checkbox" id="cardsCheck" checked> 片頭標題＋片尾感謝卡</label>
+</div>
+<p class="hint">語音旁白只在預覽播放時朗讀（適合標準或慢速節奏）；匯出的影片包含畫面、字幕與背景音樂。</p>
+
+<button class="btn primary big" id="analyzeBtn" type="button" disabled>✨ 開始分析照片並產生影片</button>
+<div class="progress" id="analyzeProg">
+<div class="bar"><div class="fill" id="analyzeFill"></div></div>
+<div class="txt" id="analyzeTxt"></div>
+</div>
+</section>
+
+<!-- Step 5 -->
+<section class="card" aria-labelledby="s5">
+<h2 id="s5">📢 Step 5: 社群分享文案產生器</h2>
+<hr class="rule">
+<div class="key-box" id="socialHint">💡 <b>使用說明：</b>請先在 Step 2 &amp; 3 上傳照片並填寫主題，點擊上方「開始分析照片並產生影片」按鈕，系統即可在此為您自動生成符合教師社群推廣規範的分享文案。</div>
+<div id="socialOut">
+<label class="f" for="socialText">分享文案（可直接修改）</label>
+<textarea id="socialText" rows="9"></textarea>
+<div class="row-btns">
+<button class="btn primary" id="copySocialBtn" type="button">複製文案</button>
+<button class="btn" id="regenSocialBtn" type="button">重新產生</button>
+<button class="btn" id="dlScriptBtn" type="button">下載腳本＋字幕檔</button>
+</div>
+</div>
+</section>
+</div>
+
+<!-- Step 4 -->
+<div class="col preview-col">
+<section class="card" aria-labelledby="s4">
+<h2 id="s4">🎬 Step 4: 成果預覽與影片編輯</h2>
+<hr class="rule">
+<div class="stage">
+<div class="empty" id="emptyState">
+<div class="ic" aria-hidden="true">🎞️</div>
+<h3>等待影片腳本生成</h3>
+<p>請在上傳完照片並填妥活動主題後，點擊「開始分析照片」按鈕，您的影片成果將會在此處生成預覽。30–50 張照片也沒問題，系統會分批或抽樣分析。</p>
+</div>
+<canvas id="screen" width="1280" height="720" hidden></canvas>
+<div class="transport" id="transport">
+<div class="timeline" id="timeline" role="slider" aria-label="播放進度" tabindex="0">
+<div class="track"><div class="fill" id="timeFill"></div></div>
+</div>
+<div class="t-row">
+<button class="btn primary" id="playBtn" type="button">▶ 播放預覽</button>
+<button class="btn" id="restartBtn" type="button">↺ 從頭</button>
+<span class="time" id="timeLabel">0:00 / 0:00</span>
+</div>
+<div class="scene-now" id="sceneNow"></div>
+<div class="export-row">
+<button class="btn primary" id="exportBtn" type="button">⬇ 匯出影片檔</button>
+<button class="btn" id="cancelExportBtn" type="button" hidden>取消匯出</button>
+</div>
+<div class="progress" id="exportProg">
+<div class="bar"><div class="fill" id="exportFill"></div></div>
+<div class="txt" id="exportTxt"></div>
+</div>
+<p class="hint" style="margin-top:10px">匯出是即時錄製，所需時間約等於影片長度；照片越多、每張停留越久，匯出就越久。匯出期間請保持此分頁在前景。</p>
+<div id="exportResult">
+<label class="f">匯出完成</label>
+<video id="exportVideo" controls playsinline></video>
+<div class="row-btns">
+<a class="btn primary" id="downloadLink" href="#" download="haihu-video.webm" style="text-decoration:none">下載影片檔</a>
+</div>
+</div>
+</div>
+</div>
+
+<div id="scriptWrap" hidden>
+<label class="f">旁白／字幕腳本（逐張可修改，改完預覽與匯出立即套用）</label>
+<div class="script-list" id="scriptList"></div>
+</div>
+</section>
+</div>
+</div>
+
+<section class="card guide" id="teacherGuide" aria-labelledby="guideTitle">
+<h2 id="guideTitle">📚 老師教學說明：兩種方式，選一種就好</h2>
+<p class="sub">學校共用版讓老師完全不用碰金鑰（服務網址已預先填好，只需輸入學校代碼）；個人金鑰適合想用自己額度、或學校服務忙碌時的備援。兩種方式產出的影片完全一樣，差別只在「用誰的額度分析照片」。</p>
+<table class="compare" aria-label="三種使用方式比較">
+<thead><tr><th>方式</th><th>老師要做什麼</th><th>用誰的額度</th><th>適合情境</th></tr></thead>
+<tbody>
+<tr><td data-l="方式"><b>🏫 學校共用版</b></td><td data-l="老師要做什麼">服務網址已預先填好，只需輸入學校代碼，不用申請金鑰</td><td data-l="用誰的額度">學校統一保管的金鑰，全校共用</td><td data-l="適合情境">全校推廣、研習現場、怕老師卡在申請步驟</td></tr>
+<tr><td data-l="方式"><b>👩‍🏫 老師個人金鑰</b></td><td data-l="老師要做什麼">自己到 Google AI Studio 免費申請一支，貼上即可</td><td data-l="用誰的額度">老師自己的免費額度，互不影響</td><td data-l="適合情境">常做影片的老師、共用額度用完時的備援</td></tr>
+<tr><td data-l="方式"><b>📝 免金鑰範本</b></td><td data-l="老師要做什麼">什麼都不用填</td><td data-l="用誰的額度">不用 AI，不耗額度</td><td data-l="適合情境">先試流程、學生照片不送 AI 時</td></tr>
+</tbody>
+</table>
+
+<div class="guide-grid" style="margin-top:26px">
+<div>
+<h3>👩‍🏫 一、老師自己申請金鑰（約 3 分鐘，免費）</h3>
+<p class="who">給想用個人金鑰的老師。申請一次，之後每次使用只要貼上金鑰即可；金鑰就像密碼，請自己保管好。</p>
+<ol class="steps">
+<li><b class="t">開啟 Google AI Studio 金鑰頁</b>點這裡：<a href="https://aistudio.google.com/api-keys" target="_blank" rel="noopener">aistudio.google.com/api-keys ↗</a>，用你的 Google 帳號登入。建議用個人帳號；學校帳號可能被管理員限制而無法建立金鑰。</li>
+<li><b class="t">同意服務條款（第一次才會出現）</b>畫面若跳出條款，勾選同意後繼續。新使用者同意後，系統通常會自動建立預設專案與一支金鑰，直接複製那支就可以用。</li>
+<li><b class="t">建立新金鑰（需要時）</b>點 <code class="inline">Create API key</code>（建立 API 金鑰），名稱可填 <code class="inline">haihu-photo-video</code>，專案選預設專案，再點 <code class="inline">Create key</code>。若畫面要求先匯入專案，依提示選專案後再回來建立。</li>
+<li><b class="t">複製金鑰並妥善保存</b>點複製圖示把整串金鑰複製起來，存進自己的密碼管理器或只有自己看得到的記事。金鑰開頭格式可能因新舊帳號不同，不要用開頭判斷真假；<b>不要</b>把金鑰貼到 LINE 群組、公開文件或截圖裡。</li>
+<li><b class="t">回本頁貼上並測試</b>在上方 Step 1 選「👩‍🏫 老師個人金鑰」，把金鑰貼進欄位，點「測試連線」。看到「✅ 連線成功」就可以上傳照片開始分析。</li>
+<li><b class="t">知道額度與安全界線</b>免費額度有每分鐘／每日上限（以 AI Studio 的 Usage 頁面為準），大量照片建議用「快速抽樣」省額度。本頁不會儲存你的金鑰，關閉分頁就要重新貼上，這是刻意的安全設計。</li>
+</ol>
+<div class="faq">
+<details><summary>測試連線失敗，出現 400 或「API key not valid」？</summary><p>多半是複製時少了字元或多了空白。回 AI Studio 重新複製整串金鑰，貼上前先清空欄位。若金鑰是舊的未受限制標準金鑰，可能已被 Google 拒絕，請在 AI Studio 新建一支金鑰再試。</p></details>
+<details><summary>出現 403 或權限不足？</summary><p>常見原因是學校 Google 帳號被管理員限制、或專案沒有啟用 Gemini API。改用個人 Google 帳號申請，或直接改用學校共用版，不必自己處理權限問題。</p></details>
+<details><summary>出現 429 或額度用完？</summary><p>代表免費額度暫時用完。等一段時間再試、改選 Flash-Lite 模型、或把分析方式改成「快速抽樣（最多 16 張）」。急用時也可以切換到學校共用版。</p></details>
+<details><summary>金鑰不小心傳給別人或貼到群組了，怎麼辦？</summary><p>立刻回 AI Studio 把那支金鑰刪除或停用，再新建一支。舊金鑰刪掉後別人就無法再用你的額度，這比改密碼還重要、也更快。</p></details>
+<details><summary>學生照片送去 Gemini 分析，安全嗎？</summary><p>分析時只會送出縮小後的照片給 Google Gemini 產生旁白。推動全校使用前，請先確認學校對學生肖像與個資上傳 AI 服務的規定與家長同意範圍；不確定時請用「免金鑰範本」模式，照片完全不會離開裝置。</p></details>
+</div>
+<div class="row-btns">
+<button class="btn" id="copyTeacherGuideBtn" type="button">複製教學文字（貼到 LINE／公告）</button>
+<button class="btn" id="dlTeacherGuideBtn" type="button">下載教學說明檔</button>
+</div>
+</div>
+
+<div id="schoolGuide">
+<h3>🏫 二、學校共用版設定（資訊組做一次，老師免金鑰）</h3>
+<p class="who">給資訊組長或管理員：把學校金鑰放在學校自己的後端，老師不用金鑰，服務網址已預先填入頁面，只需輸入學校代碼。以下用 Google Apps Script（免費、用學校 Google 帳號即可），約 5–10 分鐘完成。</p>
+<ol class="steps">
+<li><b class="t">先申請一支學校專用金鑰</b>用學校管理的 Google 帳號，照左邊步驟到 <a href="https://aistudio.google.com/api-keys" target="_blank" rel="noopener">AI Studio</a> 建立一支金鑰，名稱填 <code class="inline">haihu-school-shared</code>。這支金鑰只會放進後端設定，<b>不要</b>發給老師、不要寫進任何網頁。</li>
+<li><b class="t">建立 Apps Script 專案</b>開啟 <a href="https://script.google.com" target="_blank" rel="noopener">script.google.com ↗</a>，點「新專案」，把編輯器裡的預設程式碼全部刪掉，貼上本頁提供的程式碼（下方按鈕複製或下載）。</li>
+<li><b class="t">把金鑰與學校代碼放進指令碼屬性</b>在 Apps Script 左側點「專案設定（齒輪）」→「指令碼屬性」→ 新增兩筆：<code class="inline">GEMINI_API_KEY</code> 填學校金鑰、<code class="inline">SCHOOL_CODE</code> 填自訂的學校代碼（例如一組只有校內老師知道的字串，不要用校名或生日）。</li>
+<li><b class="t">部署為網路應用程式</b>右上角「部署」→「新增部署作業」→ 類型選「網路應用程式」；執行身分選「我」，存取權選「所有人」，點部署並完成授權。複製產生的 <code class="inline">…/exec</code> 網址。</li>
+<li><b class="t">回本頁測試</b>在上方 Step 1 選「🏫 學校共用版」，確認已預填的服務網址，輸入學校代碼，點「測試連線」。成功後，老師之後打開頁面只要輸入學校代碼即可。</li>
+<li><b class="t">日常管理</b>全校共用同一份免費額度，尖峰時可能要排隊或改用抽樣分析；代碼外流時，改指令碼屬性裡的 <code class="inline">SCHOOL_CODE</code> 並重新公告即可，不必換金鑰。程式碼內建每日請求上限與模型白名單，避免被當成免費 AI 濫用。</li>
+</ol>
+<div class="admin-box">
+<h4>🛠️ 管理員工具（程式碼與公告）</h4>
+<p>Apps Script 版最適合學校（免架站、免信用卡）。若學校已有 Cloudflare 帳號，也可以用 Worker 版，速度較快；兩者與本頁的溝通格式相同，擇一部署即可。</p>
+<div class="row-btns" style="margin-top:0">
+<button class="btn primary" id="copyAppsBtn" type="button">複製 Apps Script 程式碼</button>
+<button class="btn" id="dlAppsBtn" type="button">下載 Code.gs</button>
+</div>
+<div class="row-btns">
+<button class="btn" id="copyWorkerBtn" type="button">複製 Cloudflare Worker 程式碼</button>
+<button class="btn" id="copySchoolNoticeBtn" type="button">複製給老師的共用版公告</button>
+</div>
+<p style="margin-top:12px">公告會自動帶入上方 Step 1 已預填的服務網址；學校代碼若已在上方填寫也會一併帶入，沒填則以「（請向資訊組索取）」顯示，複製後貼到校內群組即可。學校代碼請只在校內傳遞，不要公開貼在學校網站或粉絲專頁。</p>
+</div>
+<div class="faq">
+<details><summary>為什麼不能把學校金鑰直接寫進這個網頁，老師就什麼都不用填？</summary><p>因為網頁程式碼任何人打開都看得到，金鑰寫進去等於公開，別人可以拿去用掉學校額度、甚至產生費用。共用版把金鑰放在學校後端，網頁裡只有服務網址與學校代碼驗證，這才是安全的共用方式。</p></details>
+<details><summary>Apps Script 部署後測試連線失敗？</summary><p>先看 Step 1 錯誤訊息的判斷：若顯示「連得到但讀不到回應」，多半是目前開啟頁面的環境（App 內建瀏覽器／嵌入頁面）擋住跨站回應，請點訊息裡的「開啟服務網址檢查」連結確認新分頁顯示「學校共用服務運作中」，再改用一般瀏覽器（Chrome／Edge／Safari）開啟本產生器；若顯示「完全連不到」，請檢查網路與學校防火牆是否擋住 script.google.com、script.googleusercontent.com。若訊息是學校代碼不正確或後端尚未設定，再檢查指令碼屬性名稱拼字（GEMINI_API_KEY、SCHOOL_CODE）、部署存取權是「所有人」、網址結尾為 /exec（不是 /dev）。改過程式碼後要重新部署新版本，舊網址才會套用新程式。</p></details>
+<details><summary>全校一起用，額度會不會很快用完？</summary><p>免費額度是全校共用的。建議預設用「快速抽樣」分析（50 張照片只送 16 張代表照），研習或全校活動日可請老師分流使用個人金鑰。需要更高額度時，再評估學校帳號升級付費層級。</p></details>
+</div>
+</div>
+</div>
+</section>
+
+<footer>
+© 2026 海湖國小照片成果轉影片產生器 · 桃園市蘆竹區海湖國小<br>
+功能與版面參考 <a href="https://cagoooo.github.io/PhotoLibrary/" target="_blank" rel="noopener">智慧自動化照片成果轉影片產生器</a>，並加強大量照片支援。
+</footer>
+</main>
+
+<div class="modal" id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+<div class="modal-box">
+<h2 id="helpTitle">📖 使用說明</h2>
+<ol>
+<li><b>Step 1 選方式：</b>「學校共用版」老師不用金鑰，服務網址已預先填好，只需輸入學校代碼（金鑰放在學校後端）；「老師個人金鑰」貼自己的 Gemini 金鑰，用自己的額度；「免金鑰範本」不用 AI。申請金鑰與共用版設定教學在頁面下方的「老師教學說明」。</li>
+<li><b>Step 2：</b>一次上傳 30–50 張以上活動照片（最多 100 張），可分多次加入、拖曳排序。沒有照片時可先載入 30 張範例試做。</li>
+<li><b>Step 3：</b>填活動名稱與描述，選節奏：照片多建議用「快速 2 秒／張」，50 張約 1 分 46 秒；標準節奏 50 張約 3 分鐘。系統會即時估算總長。</li>
+<li><b>大量照片分析：</b>不會一次把 50 張塞給 Gemini。逐批模式每批送 8 張；抽樣模式只挑最多 16 張代表照產生章節旁白，再套用到全部照片，速度快很多。</li>
+<li><b>Step 4：</b>播放預覽、逐張修改字幕，滿意後按「匯出影片檔」。匯出為即時錄製，會顯示進度，完成後可下載 WebM（多數瀏覽器支援時為 MP4）。</li>
+<li><b>Step 5：</b>複製社群分享文案，貼到學校粉絲專頁或班級群組即可。</li>
+</ol>
+<p>小提醒：上傳含學生臉部的照片送交 Gemini 分析前，請確認符合學校的肖像與個資規範；不確定時請改用「不用 AI」模式，照片就完全不會離開這台裝置。</p>
+<button class="btn primary big" id="closeHelpBtn" type="button">知道了，開始製作</button>
+</div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+var MAX=100, BATCH=8, SAMPLE_MAX=16;
+var photos=[]; // {id,url,img,name,size,caption}
+var scriptReady=false;
+var playing=false, exporting=false, exportCancel=false;
+var playStart=0, playOffset=0, rafId=null, lastScene=-1;
+var uid=1;
+
+function toast(msg){var t=$("toast");t.textContent=msg;t.classList.add("show");
+clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove("show")},3200);}
+function fmt(sec){sec=Math.max(0,Math.round(sec));var m=Math.floor(sec/60),s=sec%60;
+return m+":"+(s<10?"0":"")+s;}
+function title(){return $("titleInput").value.trim()||"海湖國小活動紀錄";}
+function desc(){return $("descInput").value.trim();}
+function secPer(){return parseFloat($("secRange").value);}
+function cardsOn(){return $("cardsCheck").checked;}
+function totalDuration(){if(!photos.length)return 0;
+return (cardsOn()?6:0)+photos.length*secPer();}
+
+/* ---------- dark mode / help ---------- */
+if(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)document.body.classList.add("dark");
+function syncDarkBtn(){$("darkBtn").textContent=document.body.classList.contains("dark")?"☀️ 淺色模式":"🌙 暗色模式";}
+syncDarkBtn();
+$("darkBtn").onclick=function(){document.body.classList.toggle("dark");syncDarkBtn();};
+function openHelp(){$("helpModal").classList.add("show");}
+$("helpBtn").onclick=openHelp;$("helpBtn2").onclick=openHelp;
+$("closeHelpBtn").onclick=function(){$("helpModal").classList.remove("show");};
+$("helpModal").addEventListener("click",function(e){if(e.target===this)this.classList.remove("show");});
+
+/* ---------- step1: school-shared / personal key / template ---------- */
+var mode="school";
+/* 學校共用服務網址已預填（只有網址、不是金鑰），
+   之後老師打開頁面只需輸入學校代碼。學校代碼刻意不從網址參數帶入，
+   避免代碼留在瀏覽紀錄或被惡意連結導向假冒的服務網址。 */
+var SCHOOL_PROXY_DEFAULT="https://script.google.com/macros/s/AKfycbxzT-3grq0piVATxS1YE8XWO5O5kOEH9h30nHMdHKGlVmRs3aYPJEVvUt04OQGZnvpJ/exec";
+if(SCHOOL_PROXY_DEFAULT)$("proxyUrl").value=SCHOOL_PROXY_DEFAULT;
+function switchMode(m){
+mode=m;
+document.querySelectorAll(".mode-tabs button").forEach(function(b){
+var on=b.dataset.mode===m;
+b.classList.toggle("on",on);b.setAttribute("aria-selected",on?"true":"false");});
+$("schoolPanel").hidden=m!=="school";
+$("personalPanel").hidden=m!=="personal";
+$("templatePanel").hidden=m!=="template";
+}
+document.querySelector(".mode-tabs").addEventListener("click",function(e){
+var b=e.target.closest("button");if(b)switchMode(b.dataset.mode);});
+switchMode(mode);
+$("eyeBtn").onclick=function(){var i=$("apiKey");
+i.type=i.type==="password"?"text":"password";};
+$("codeEyeBtn").onclick=function(){var i=$("schoolCode");
+i.type=i.type==="password"?"text":"password";};
+function keyStatus(msg,cls){var el=$("keyStatus");el.textContent=msg;el.className="status "+cls;}
+function schoolStatus(msg,cls){var el=$("schoolStatus");el.textContent=msg;el.className="status "+cls;}
+/* 連線錯誤時附上「開啟服務網址檢查」連結，方便老師/資訊組分辨是服務問題還是目前瀏覽環境擋住回應 */
+function schoolStatusError(err,prefix){
+var el=$("schoolStatus");el.className="status bad";el.textContent="";
+var span=document.createElement("span");
+span.textContent=(prefix||"❌ 連線失敗：")+((err&&err.message)||err);
+el.appendChild(span);
+var endpoint=err&&err.proxyEndpoint;
+if(endpoint&&/^https:\/\//i.test(endpoint)){
+el.appendChild(document.createElement("br"));
+var a=document.createElement("a");
+a.href=endpoint;a.target="_blank";a.rel="noopener";
+a.textContent="開啟服務網址檢查 ↗（新分頁應顯示「學校共用服務運作中」）";
+el.appendChild(a);
+}
+}
+/* 最近一次學校共用連線驗證成功紀錄（只留在分頁記憶體，10 分鐘內分析前免重複預檢耗額度） */
+var schoolVerified=null;
+function markSchoolVerified(){
+schoolVerified={endpoint:$("proxyUrl").value.trim(),code:$("schoolCode").value.trim(),
+model:$("modelSel").value,at:Date.now()};}
+function schoolIsVerified(){
+return !!(schoolVerified&&
+schoolVerified.endpoint===$("proxyUrl").value.trim()&&
+schoolVerified.code===$("schoolCode").value.trim()&&
+schoolVerified.model===$("modelSel").value&&
+Date.now()-schoolVerified.at<10*60*1000);}
+$("proxyUrl").addEventListener("input",function(){schoolVerified=null;});
+$("schoolCode").addEventListener("input",function(){schoolVerified=null;});
+function copyText(txt,okMsg){
+function done(){toast(okMsg);}
+if(navigator.clipboard&&navigator.clipboard.writeText){
+navigator.clipboard.writeText(txt).then(done).catch(function(){fallback();});
+}else fallback();
+function fallback(){
+var ta=document.createElement("textarea");ta.value=txt;
+ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);
+ta.select();try{document.execCommand("copy");done();}
+catch(e){toast("複製失敗，請手動選取文字複製");}
+document.body.removeChild(ta);}
+}
+function downloadText(name,txt){
+var blob=new Blob([txt],{type:"text/plain;charset=utf-8"});
+var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;
+a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},4000);
+}
+function geminiCall(key,parts,maxTokens){
+var model=$("modelSel").value;
+return fetch("https://generativelanguage.googleapis.com/v1beta/models/"+model+":generateContent",{
+method:"POST",
+headers:{"Content-Type":"application/json","x-goog-api-key":key},
+body:JSON.stringify({contents:[{parts:parts}],
+generationConfig:{temperature:0.7,maxOutputTokens:maxTokens||2048}})
+}).then(function(r){
+return r.json().catch(function(){return{}}).then(function(j){
+if(!r.ok){var m=(j.error&&j.error.message)||("HTTP "+r.status);throw new Error(m);}
+var c=j.candidates&&j.candidates[0];
+var txt=c&&c.content&&c.content.parts?c.content.parts.map(function(p){return p.text||""}).join(""):"";
+if(!txt)throw new Error("模型沒有回傳文字");
+return txt;
+});
+});
+}
+function proxyError(message,endpoint){
+var err=new Error(message);err.isProxy=true;err.proxyEndpoint=endpoint;return err;}
+/* 不帶學校代碼的連通探測：只確認網路連不連得到服務，不讀回應內容、不驗證代碼。
+   用來分辨「連得到但瀏覽器讀不到回應」與「完全連不到」。 */
+function probeProxy(endpoint){
+return fetch(endpoint,{method:"GET",mode:"no-cors",credentials:"omit",
+redirect:"follow",cache:"no-store"})
+.then(function(){return true;}).catch(function(){return false;});
+}
+function proxyCall(parts,maxTokens){
+var endpoint=$("proxyUrl").value.trim(),code=$("schoolCode").value.trim();
+if(!endpoint)throw proxyError("尚未填寫學校共用服務網址（請向資訊組索取）",endpoint);
+if(!/^https:\/\//i.test(endpoint))throw proxyError("學校共用服務網址必須是 https:// 開頭",endpoint);
+if(!code)throw proxyError("尚未輸入學校代碼",endpoint);
+/* Apps Script 網路應用程式的正確送法：POST + text/plain（避免 CORS 預檢）+ JSON 字串，
+   不加自訂 header、不帶登入憑證、跟隨 Apps Script 的重新導向。請勿改成 application/json。 */
+return fetch(endpoint,{
+method:"POST",
+credentials:"omit",
+redirect:"follow",
+headers:{"Content-Type":"text/plain;charset=utf-8"},
+body:JSON.stringify({schoolCode:code,model:$("modelSel").value,
+parts:parts,maxOutputTokens:maxTokens||2048})
+}).then(function(r){
+return r.text().then(function(t){
+var j;try{j=JSON.parse(t);}catch(e){
+throw proxyError("學校共用服務回應格式不正確（HTTP "+r.status+"）。請點下方連結開啟服務網址，應顯示「學校共用服務運作中」；若顯示登入頁或錯誤頁，請資訊組確認部署存取權為「所有人」、網址結尾為 /exec（不是 /dev）。",endpoint);}
+if(!r.ok||j.ok===false)throw proxyError(j.error||("學校共用服務錯誤 HTTP "+r.status),endpoint);
+if(typeof j.text==="string"&&j.text)return j.text;
+var c=j.candidates&&j.candidates[0];
+var txt=c&&c.content&&c.content.parts?c.content.parts.map(function(p){return p.text||""}).join(""):"";
+if(!txt)throw proxyError("學校共用服務沒有回傳文字",endpoint);
+return txt;
+});
+}).catch(function(err){
+if(err&&err.isProxy)throw err;
+if(err instanceof TypeError){
+/* fetch 直接 reject、沒讀到任何回應：先探測連通性，再給對應的檢查步驟，
+   不要直接斷言網址或存取權錯誤（服務本身可能完全正常）。 */
+return probeProxy(endpoint).then(function(reachable){
+if(reachable)throw proxyError("連得到學校共用服務，但目前的瀏覽環境讀不到回應（常見於 App 內建瀏覽器／嵌入頁面容器阻擋跨站回應，或瀏覽器追蹤防護）。學校代碼尚未被驗證。請依序檢查：①點下方連結在新分頁開啟服務網址，應顯示「學校共用服務運作中」；②若新分頁正常，請改用一般瀏覽器（Chrome／Edge／Safari）開啟本產生器再測試，不要在 App 內建瀏覽器裡操作；③關閉擋廣告／追蹤防護擴充功能，或換一個網路後重試；④若仍失敗，請資訊組確認部署存取權為「所有人」、網址結尾為 /exec。",endpoint);
+throw proxyError("完全連不到學校共用服務（網路層連線失敗）。請依序檢查：①網路是否正常，先開其他網站確認；②點下方連結開啟服務網址，看是否顯示「學校共用服務運作中」；③若打不開，可能是學校網路／防火牆擋住 script.google.com 或 script.googleusercontent.com，請換手機網路試試，並請資訊組協助放行；④確認服務網址結尾為 /exec、部署存取權為「所有人」。",endpoint);
+});
+}
+throw err;});
+}
+function aiCall(parts,maxTokens){
+if(mode==="template")return Promise.reject(new Error("免金鑰範本模式不會呼叫 AI，照片不會離開裝置"));
+if(mode==="school")return proxyCall(parts,maxTokens);
+var key=$("apiKey").value.trim();
+if(!key)return Promise.reject(new Error("尚未填入個人金鑰"));
+return geminiCall(key,parts,maxTokens);
+}
+$("testKeyBtn").onclick=function(){
+var key=$("apiKey").value.trim();
+if(!key){keyStatus("尚未填入金鑰：請先照下方教學申請，或改用學校共用版／免金鑰範本。","info");return;}
+keyStatus("連線測試中…","info");$("testKeyBtn").disabled=true;
+geminiCall(key,[{text:"請只回覆兩個字：成功"}],30).then(function(txt){
+keyStatus("✅ 連線成功，Gemini 已回覆：「"+txt.trim().slice(0,20)+"」可以開始分析照片。","ok");
+}).catch(function(err){
+keyStatus("❌ 連線失敗："+err.message+"（請確認金鑰完整複製、模型可用，常見錯誤見下方教學）","bad");
+}).then(function(){$("testKeyBtn").disabled=false;});
+};
+$("testSchoolBtn").onclick=function(){
+schoolStatus("連線測試中…","info");$("testSchoolBtn").disabled=true;
+Promise.resolve().then(function(){
+return proxyCall([{text:"請只回覆兩個字：成功"}],30);
+}).then(function(txt){
+markSchoolVerified();
+schoolStatus("✅ 學校共用服務連線成功，Gemini 已回覆：「"+txt.trim().slice(0,20)+"」老師不用金鑰，可以直接上傳照片分析。","ok");
+}).catch(function(err){
+schoolVerified=null;
+schoolStatusError(err);
+}).then(function(){$("testSchoolBtn").disabled=false;});
+};
+
+/* ---------- teacher guide / admin tools ---------- */
+var APPS_SCRIPT_CODE=`// 海湖國小照片轉影片產生器 — 學校共用後端（Google Apps Script）
+// 設定方式：
+// 1. 專案設定（齒輪）→ 指令碼屬性，新增 GEMINI_API_KEY（學校金鑰）與 SCHOOL_CODE（自訂學校代碼）
+//    可選：MAX_PER_DAY（每日請求上限，預設 300）
+// 2. 部署 → 新增部署作業 → 網路應用程式；執行身分「我」、存取權「所有人」
+// 3. 把產生的 /exec 網址填回產生器 Step 1，老師只需輸入學校代碼
+function doGet() {
+  return json_({ ok: true, service: "haihu-photo-video", message: "學校共用服務運作中" });
+}
+function doPost(e) {
+  try {
+    var body = JSON.parse((e.postData && e.postData.contents) || "{}");
+    var props = PropertiesService.getScriptProperties();
+    var key = props.getProperty("GEMINI_API_KEY");
+    var code = props.getProperty("SCHOOL_CODE");
+    if (!key || !code) return json_({ ok: false, error: "後端尚未設定 GEMINI_API_KEY 或 SCHOOL_CODE" });
+    if (body.schoolCode !== code) return json_({ ok: false, error: "學校代碼不正確，請向資訊組確認" });
+    var models = { "gemini-2.5-flash": 1, "gemini-2.5-flash-lite": 1, "gemini-2.0-flash": 1 };
+    var model = models[body.model] ? body.model : "gemini-2.5-flash";
+    var parts = body.parts || [];
+    if (!parts.length || parts.length > 9) return json_({ ok: false, error: "請求格式不正確" });
+    var cache = CacheService.getScriptCache();
+    var day = Utilities.formatDate(new Date(), "Asia/Taipei", "yyyyMMdd");
+    var ck = "count-" + day;
+    var count = Number(cache.get(ck) || 0);
+    var limit = Number(props.getProperty("MAX_PER_DAY") || 300);
+    if (count >= limit) return json_({ ok: false, error: "今日學校共用額度已達上限，請明天再試或改用個人金鑰" });
+    cache.put(ck, String(count + 1), 21600);
+    var resp = UrlFetchApp.fetch(
+      "https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent",
+      {
+        method: "post",
+        contentType: "application/json",
+        headers: { "x-goog-api-key": key },
+        payload: JSON.stringify({
+          contents: [{ parts: parts }],
+          generationConfig: { temperature: 0.7, maxOutputTokens: Math.min(Number(body.maxOutputTokens) || 2048, 4096) }
+        }),
+        muteHttpExceptions: true
+      }
+    );
+    var data = JSON.parse(resp.getContentText() || "{}");
+    if (resp.getResponseCode() !== 200) {
+      return json_({ ok: false, error: (data.error && data.error.message) || ("Gemini 回應 " + resp.getResponseCode()) });
+    }
+    var cand = data.candidates && data.candidates[0];
+    var text = cand && cand.content && cand.content.parts
+      ? cand.content.parts.map(function (p) { return p.text || ""; }).join("") : "";
+    if (!text) return json_({ ok: false, error: "模型沒有回傳文字" });
+    return json_({ ok: true, text: text });
+  } catch (err) {
+    return json_({ ok: false, error: String((err && err.message) || err) });
+  }
+}
+function json_(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+`;
+var WORKER_CODE=`// 海湖國小照片轉影片產生器 — 學校共用後端（Cloudflare Worker）
+// 設定方式：Worker → Settings → Variables and Secrets，新增兩個 Secret：
+//   GEMINI_API_KEY（學校金鑰）、SCHOOL_CODE（自訂學校代碼）
+// 部署後把 Worker 網址填回產生器 Step 1，老師只需輸入學校代碼。
+export default {
+  async fetch(request, env) {
+    if (request.method === "OPTIONS") return json_({ ok: true });
+    if (request.method === "GET") return json_({ ok: true, service: "haihu-photo-video" });
+    if (request.method !== "POST") return json_({ ok: false, error: "只接受 POST" }, 405);
+    var body;
+    try { body = await request.json(); }
+    catch (e) { return json_({ ok: false, error: "請求格式不正確" }, 400); }
+    if (!env.GEMINI_API_KEY || !env.SCHOOL_CODE)
+      return json_({ ok: false, error: "後端尚未設定 GEMINI_API_KEY 或 SCHOOL_CODE" }, 500);
+    if (body.schoolCode !== env.SCHOOL_CODE)
+      return json_({ ok: false, error: "學校代碼不正確，請向資訊組確認" }, 403);
+    var models = { "gemini-2.5-flash": 1, "gemini-2.5-flash-lite": 1, "gemini-2.0-flash": 1 };
+    var model = models[body.model] ? body.model : "gemini-2.5-flash";
+    var parts = body.parts || [];
+    if (!parts.length || parts.length > 9)
+      return json_({ ok: false, error: "請求格式不正確" }, 400);
+    var resp = await fetch(
+      "https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
+        body: JSON.stringify({
+          contents: [{ parts: parts }],
+          generationConfig: { temperature: 0.7, maxOutputTokens: Math.min(Number(body.maxOutputTokens) || 2048, 4096) }
+        })
+      }
+    );
+    var data = await resp.json().catch(function () { return {}; });
+    if (!resp.ok)
+      return json_({ ok: false, error: (data.error && data.error.message) || ("Gemini 回應 " + resp.status) }, 502);
+    var cand = data.candidates && data.candidates[0];
+    var text = cand && cand.content && cand.content.parts
+      ? cand.content.parts.map(function (p) { return p.text || ""; }).join("") : "";
+    if (!text) return json_({ ok: false, error: "模型沒有回傳文字" }, 502);
+    return json_({ ok: true, text: text });
+  }
+};
+function json_(obj, status) {
+  return new Response(JSON.stringify(obj), {
+    status: status || 200,
+    headers: {
+      "Content-Type": "application/json",
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Allow-Methods": "POST,GET,OPTIONS",
+      "Access-Control-Allow-Headers": "Content-Type"
+    }
+  });
+}
+`;
+function teacherGuideText(){
+return "【海湖國小照片轉影片產生器｜老師申請 Gemini 金鑰教學】\n"+
+"（不想申請金鑰的老師，可改用學校共用版，服務網址已預先填好，輸入學校代碼即可）\n\n"+
+"1. 開啟 https://aistudio.google.com/api-keys ，用 Google 帳號登入（建議個人帳號，學校帳號可能被管理員限制）。\n"+
+"2. 第一次使用先同意服務條款；新使用者通常會自動建立預設專案與一支金鑰，可直接複製使用。\n"+
+"3. 需要新金鑰時點「Create API key」，名稱填 haihu-photo-video，專案選預設專案，再點「Create key」。\n"+
+"4. 複製整串金鑰，存進自己的密碼管理器。金鑰像密碼，不要貼到 LINE 群組、公開文件或截圖。\n"+
+"5. 回到產生器 Step 1 選「老師個人金鑰」，貼上金鑰，點「測試連線」，看到成功即可上傳照片分析。\n"+
+"6. 免費額度有上限，照片多時建議用「快速抽樣」；出現 429 代表額度暫時用完，等一下再試或改用學校共用版。\n"+
+"7. 金鑰若外流，立刻回 AI Studio 刪除那支金鑰並新建一支。\n\n"+
+"提醒：本頁不會儲存金鑰，關閉分頁後需重新貼上。學生照片送交 AI 分析前，請確認學校肖像與個資規範；不確定時可用免金鑰範本模式。";
+}
+function schoolNoticeText(){
+var proxy=$("proxyUrl").value.trim()||"（請向資訊組索取）";
+var code=$("schoolCode").value.trim()||"（請向資訊組索取）";
+return "【海湖國小照片轉影片產生器｜學校共用版，老師免金鑰】\n\n"+
+"老師們不用自己申請 API 金鑰，用學校共用版就可以把活動照片自動轉成影片：\n"+
+"1. 開啟產生器，在 Step 1 選「🏫 學校共用版」。\n"+
+"2. 學校共用服務網址已預先填好（"+proxy+"），不用修改。\n"+
+"3. 學校代碼填："+code+"（請勿轉傳到校外）\n"+
+"4. 點「測試連線」成功後，上傳 30–50 張活動照片，填活動名稱，按「開始分析照片並產生影片」。\n"+
+"5. 預覽滿意後匯出影片，並可複製社群分享文案。\n\n"+
+"小提醒：全校共用額度，照片多時請用「快速抽樣」；若顯示額度已達上限，可改天再試或使用個人金鑰。學生照片送交 AI 分析前，請確認學校肖像與個資規範。";
+}
+$("copyTeacherGuideBtn").onclick=function(){
+copyText(teacherGuideText(),"教學文字已複製，貼到 LINE 或公告即可");};
+$("dlTeacherGuideBtn").onclick=function(){
+downloadText("海湖國小-老師申請金鑰教學.txt",teacherGuideText());
+toast("教學說明檔已下載");};
+$("copyAppsBtn").onclick=function(){
+copyText(APPS_SCRIPT_CODE,"Apps Script 程式碼已複製，貼到 script.google.com 新專案即可");};
+$("dlAppsBtn").onclick=function(){
+downloadText("Code.gs",APPS_SCRIPT_CODE);toast("Code.gs 已下載");};
+$("copyWorkerBtn").onclick=function(){
+copyText(WORKER_CODE,"Cloudflare Worker 程式碼已複製");};
+$("copySchoolNoticeBtn").onclick=function(){
+copyText(schoolNoticeText(),"給老師的共用版公告已複製");};
+
+
+/* ---------- step2 photos ---------- */
+var drop=$("drop"),fileInput=$("fileInput");
+drop.onclick=function(){fileInput.click();};
+drop.onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();fileInput.click();}};
+["dragenter","dragover"].forEach(function(ev){drop.addEventListener(ev,function(e){
+e.preventDefault();drop.classList.add("over");});});
+["dragleave","drop"].forEach(function(ev){drop.addEventListener(ev,function(e){
+e.preventDefault();drop.classList.remove("over");});});
+drop.addEventListener("drop",function(e){addFiles(e.dataTransfer.files);});
+fileInput.onchange=function(){addFiles(fileInput.files);fileInput.value="";};
+$("addMoreBtn").onclick=function(){fileInput.click();};
+
+function addFiles(fileList){
+var files=Array.prototype.filter.call(fileList,function(f){
+return /^image\/(png|jpeg|webp)$/.test(f.type);});
+if(!files.length){toast("沒有可用的照片，請選擇 PNG、JPG 或 WEBP 圖片");return;}
+var room=MAX-photos.length;
+if(room<=0){toast("已達上限 100 張，請先刪除一些照片");return;}
+if(files.length>room){toast("最多支援 100 張，已自動取前 "+room+" 張加入");files=files.slice(0,room);}
+var pending=files.length;
+files.forEach(function(f){
+var url=URL.createObjectURL(f),img=new Image();
+img.onload=function(){
+photos.push({id:uid++,url:url,img:img,name:f.name,size:f.size,caption:""});
+if(--pending===0){afterPhotosChange("已加入照片，目前共 "+photos.length+" 張");}
+};
+img.onerror=function(){URL.revokeObjectURL(url);
+if(--pending===0)afterPhotosChange();};
+img.src=url;
+});
+}
+function afterPhotosChange(msg){
+renderThumbs();updateEstimate();
+$("analyzeBtn").disabled=photos.length===0||exporting;
+if(msg)toast(msg);
+if(scriptReady){buildScriptList();drawFrame(currentTime());}
+}
+function renderThumbs(){
+var box=$("thumbs");box.innerHTML="";
+$("photoTools").classList.toggle("show",photos.length>0);
+var mb=photos.reduce(function(a,p){return a+p.size},0)/1048576;
+$("photoStats").innerHTML="已選 <b>"+photos.length+"</b> / 100 張 · 約 "+mb.toFixed(1)+" MB";
+photos.forEach(function(p,i){
+var d=document.createElement("div");d.className="thumb";d.draggable=true;d.dataset.id=p.id;
+d.innerHTML='<img alt="" loading="lazy"><span class="no">'+(i+1)+'</span>'+
+'<button class="del" type="button" aria-label="刪除第 '+(i+1)+' 張">✕</button>'+
+'<div class="mv"><button type="button" data-m="-1" aria-label="往前移">←</button>'+
+'<button type="button" data-m="1" aria-label="往後移">→</button></div>'+
+'<div class="nm"></div>';
+d.querySelector("img").src=p.url;
+d.querySelector(".nm").textContent=p.name;
+d.querySelector(".del").onclick=function(){
+URL.revokeObjectURL(p.url);
+photos=photos.filter(function(x){return x.id!==p.id});
+afterPhotosChange("已刪除一張，剩下 "+photos.length+" 張");};
+d.querySelectorAll(".mv button").forEach(function(b){
+b.onclick=function(){var j=i+parseInt(b.dataset.m,10);
+if(j<0||j>=photos.length)return;
+var t=photos[i];photos[i]=photos[j];photos[j]=t;afterPhotosChange();};});
+d.addEventListener("dragstart",function(e){d.classList.add("dragging");
+e.dataTransfer.setData("text/plain",String(p.id));});
+d.addEventListener("dragend",function(){d.classList.remove("dragging");});
+d.addEventListener("dragover",function(e){e.preventDefault();});
+d.addEventListener("drop",function(e){e.preventDefault();
+var fromId=parseInt(e.dataTransfer.getData("text/plain"),10);
+var from=photos.findIndex(function(x){return x.id===fromId});
+if(from<0||from===i)return;
+var moved=photos.splice(from,1)[0];photos.splice(i,0,moved);
+afterPhotosChange("已調整順序");});
+box.appendChild(d);
+});
+}
+$("sortNameBtn").onclick=function(){
+photos.sort(function(a,b){return a.name.localeCompare(b.name,"zh-Hant",{numeric:true});});
+afterPhotosChange("已依檔名排序");};
+$("reverseBtn").onclick=function(){photos.reverse();afterPhotosChange("順序已反轉");};
+$("clearBtn").onclick=function(){
+photos.forEach(function(p){URL.revokeObjectURL(p.url);});
+photos=[];scriptReady=false;stopPlayback();
+$("emptyState").hidden=false;$("screen").hidden=true;
+$("transport").classList.remove("show");$("scriptWrap").hidden=true;
+afterPhotosChange("已清除全部照片");};
+
+/* demo photos: 30 illustrated scenes */
+$("demoBtn").onclick=function(){
+var room=MAX-photos.length,n=Math.min(30,room);
+if(n<=0){toast("已達上限 100 張");return;}
+var labels=["校門迎賓","晨光操場","教室探索","小組討論","動手實作","專心觀察","合作挑戰",
+"作品分享","戶外學習","自然探索","體育活動","音樂律動","美勞創作","閱讀時光","科學實驗",
+"程式設計","團隊遊戲","成果發表","頒獎時刻","歡樂合影"];
+var done=0;
+for(var k=0;k<n;k++)(function(k){
+var c=document.createElement("canvas");c.width=960;c.height=540;
+var x=c.getContext("2d"),hue=(k*47)%360;
+var g=x.createLinearGradient(0,0,0,540);
+g.addColorStop(0,"hsl("+hue+",75%,72%)");g.addColorStop(1,"hsl("+((hue+50)%360)+",70%,55%)");
+x.fillStyle=g;x.fillRect(0,0,960,540);
+x.fillStyle="rgba(255,240,180,.95)";
+x.beginPath();x.arc(120+(k%5)*170,105,46,0,7);x.fill();
+x.fillStyle="hsla("+((hue+120)%360)+",55%,38%,.85)";
+x.beginPath();x.moveTo(0,540);x.quadraticCurveTo(300,330+(k%4)*30,620,470);
+x.quadraticCurveTo(820,540,960,480);x.lineTo(960,540);x.closePath();x.fill();
+/* sailboat (Haihu sail gate motif) */
+var bx=300+(k%6)*80,by=350;
+x.fillStyle="#fff";x.beginPath();x.moveTo(bx,by-170);x.lineTo(bx,by);x.lineTo(bx+105,by);
+x.closePath();x.fill();
+x.fillStyle="rgba(255,255,255,.75)";x.beginPath();x.moveTo(bx-12,by-130);
+x.lineTo(bx-12,by);x.lineTo(bx-82,by);x.closePath();x.fill();
+x.fillStyle="#173a5e";x.beginPath();x.moveTo(bx-95,by+14);x.lineTo(bx+125,by+14);
+x.lineTo(bx+88,by+48);x.lineTo(bx-58,by+48);x.closePath();x.fill();
+x.fillStyle="rgba(255,255,255,.92)";x.font="900 44px 'Noto Sans TC',sans-serif";
+x.fillText(labels[k%labels.length],48,492);
+x.font="700 26px 'Noto Sans TC',sans-serif";x.fillStyle="rgba(255,255,255,.8)";
+x.fillText("海湖國小範例照片 "+(k+1)+" / 30",50,70);
+c.toBlob(function(blob){
+var url=URL.createObjectURL(blob),img=new Image();
+img.onload=function(){
+photos.push({id:uid++,url:url,img:img,
+name:"範例照片-"+String(k+1).padStart(2,"0")+".png",size:blob.size,caption:""});
+if(++done===n){
+photos.sort(function(a,b){return a.name.localeCompare(b.name,undefined,{numeric:true});});
+if(!$("titleInput").value)$("titleInput").value="海湖國小精彩活動紀錄";
+afterPhotosChange("已載入 30 張範例照片，可以直接按下方按鈕試做");
+}
+};
+img.src=url;
+},"image/png");
+})(k);
+};
+
+/* ---------- pace / estimate ---------- */
+$("paceBtns").addEventListener("click",function(e){
+var b=e.target.closest("button");if(!b)return;
+$("secRange").value=b.dataset.sec;syncPace();});
+$("secRange").addEventListener("input",syncPace);
+function syncPace(){
+var s=secPer();$("secVal").textContent=s+" 秒／張";
+document.querySelectorAll("#paceBtns button").forEach(function(b){
+b.classList.toggle("on",parseFloat(b.dataset.sec)===s);});
+updateEstimate();if(scriptReady)drawFrame(currentTime());
+}
+function updateEstimate(){
+var el=$("estimate");
+if(!photos.length){el.textContent="上傳照片後，這裡會自動估算影片總長度。";return;}
+var total=totalDuration(),s=secPer();
+var html="目前 <b>"+photos.length+"</b> 張 × "+s+" 秒"+(cardsOn()?" ＋ 片頭片尾 6 秒":"")+
+"，影片總長約 <b>"+fmt(total)+"</b>。";
+if(total>180)html+=' <span class="over">超過 3 分鐘，建議改用快速節奏（2 秒／張，約 '+
+fmt((cardsOn()?6:0)+photos.length*2)+'），觀眾比較看得完，匯出也更快。</span>';
+else if(photos.length>=30)html+=" 照片數量多，這個節奏長度剛好適合社群分享。";
+el.innerHTML=html;
+}
+$("cardsCheck").onchange=function(){updateEstimate();if(scriptReady)drawFrame(currentTime());};
+$("ratioSel").onchange=function(){applyRatio();if(scriptReady)drawFrame(currentTime());};
+function applyRatio(){
+var r=$("ratioSel").value,c=$("screen");
+c.className=r==="9:16"?"portrait":(r==="1:1"?"square":"");
+if(r==="9:16"){c.width=720;c.height=1280;}
+else if(r==="1:1"){c.width=960;c.height=960;}
+else{c.width=1280;c.height=720;}
+}
+
+/* ---------- script generation ---------- */
+var CHAPTERS=[
+{until:.12,lines:["活動正式展開，孩子們帶著期待的心情迎接今天的挑戰。",
+"一張張笑臉，記錄下活動最美好的開始。","新的學習旅程，從這一刻出發。"]},
+{until:.45,lines:["專注的眼神，藏不住對知識的好奇與熱情。",
+"動手做、仔細看，學習就發生在每一個瞬間。","老師細心引導，孩子一步步完成任務。",
+"小組互相討論，激盪出更多創意火花。"]},
+{until:.75,lines:["合作無間，每個人都是團隊中重要的一員。",
+"遇到困難不放棄，調整方法再試一次。","精彩瞬間被快門留住，成為珍貴的回憶。",
+"從嘗試到成功，孩子臉上寫滿成就感。"]},
+{until:.92,lines:["成果逐漸成形，努力終於開花結果。",
+"勇敢分享自己的作品，自信地站上舞台。","每一份作品，都訴說著獨一無二的故事。"]},
+{until:1.01,lines:["活動圓滿落幕，滿滿的收穫與感動留在心中。",
+"感謝每一位參與的師生，讓今天如此精彩。","期待下一次，再一起創造美好回憶。"]}
+];
+function templateCaption(i,n){
+var t=title(),d=desc();
+var ratio=n<=1?0:i/(n-1);
+var ch=CHAPTERS.find(function(c){return ratio<c.until})||CHAPTERS[CHAPTERS.length-1];
+var line=ch.lines[i%ch.lines.length];
+if(i===0)return "歡迎來到「"+t+"」，一起回顧這段精彩時光。"+(d?" "+d.slice(0,40):"");
+if(i===n-1)return line+" 這就是海湖國小的學習日常，我們下次見！";
+return line;
+}
+function downscaleData(img,maxSide){
+var scale=Math.min(1,maxSide/Math.max(img.naturalWidth,img.naturalHeight));
+var c=document.createElement("canvas");
+c.width=Math.max(1,Math.round(img.naturalWidth*scale));
+c.height=Math.max(1,Math.round(img.naturalHeight*scale));
+c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+return c.toDataURL("image/jpeg",0.72).split(",")[1];
+}
+function analyzeBatch(items){
+var parts=[{text:
+"你是台灣國小活動影片的旁白編劇。活動名稱：「"+title()+"」。活動描述：「"+(desc()||"無")+"」。\n"+
+"以下依序有 "+items.length+" 張活動照片。請逐張寫一句繁體中文旁白字幕（25–45 字，溫暖、具體描述照片中正在發生的事，不要編造人名）。\n"+
+"只回覆 JSON 陣列，格式：[{\"caption\":\"第一張旁白\"},{\"caption\":\"第二張旁白\"}]，陣列長度必須等於 "+items.length+"，不要加任何說明文字。"}];
+items.forEach(function(p){
+parts.push({inline_data:{mime_type:"image/jpeg",data:downscaleData(p.img,640)}});});
+return aiCall(parts,2048).then(function(txt){
+var m=txt.match(/\[[\s\S]*\]/);
+if(!m)throw new Error("回覆格式不正確");
+var arr=JSON.parse(m[0]);
+return items.map(function(_,i){
+var v=arr[i]&&(arr[i].caption||arr[i].text||arr[i]);
+return typeof v==="string"&&v.trim()?v.trim():null;});
+});
+}
+function setProg(show,pct,txt){
+$("analyzeProg").classList.toggle("show",show);
+if(show){$("analyzeFill").style.width=pct+"%";$("analyzeTxt").textContent=txt;}
+}
+$("analyzeBtn").onclick=function(){
+if(!photos.length||exporting)return;
+stopPlayback();
+var aMode=$("analyzeSel").value;
+if(aMode==="auto")aMode=photos.length>20?"sample":"batch";
+if(aMode==="template")aMode="template";
+else if(mode==="school"&&
+(!$("proxyUrl").value.trim()||!$("schoolCode").value.trim())){
+/* 學校共用版缺代碼就停下提示，不默默改用範本，避免老師誤以為已用 AI 分析 */
+schoolStatus("尚未輸入學校代碼（服務網址已預先填好），已停止分析、沒有送出照片。請在 Step 1 輸入學校代碼後再開始；若想不用 AI，請把 Step 1 改選「免金鑰範本」。","bad");
+toast("尚未輸入學校代碼，已停止分析");
+$("s1").scrollIntoView({behavior:"smooth",block:"start"});
+$("schoolCode").focus();
+return;}
+else if(mode==="school"&&!schoolIsVerified()){
+/* 分析前先做一次連線預檢（驗證代碼＋Gemini）：失敗就停下，
+   不要逐批重試消耗共用額度，也不要默默用範本補上。預檢成功後重新觸發分析。 */
+$("analyzeBtn").disabled=true;
+setProg(true,2,"學校共用版連線預檢中（先確認代碼與服務正常，再送出照片）…");
+schoolStatus("學校共用版連線預檢中…","info");
+var pfEndpoint=$("proxyUrl").value.trim(),pfCode=$("schoolCode").value.trim(),
+pfModel=$("modelSel").value;
+Promise.resolve().then(function(){
+return proxyCall([{text:"請只回覆兩個字：成功"}],30);
+}).then(function(){
+if($("proxyUrl").value.trim()===pfEndpoint&&
+$("schoolCode").value.trim()===pfCode&&$("modelSel").value===pfModel){
+markSchoolVerified();
+schoolStatus("✅ 學校共用服務連線正常，開始分析照片…","ok");}
+setProg(false);
+$("analyzeBtn").disabled=false;
+$("analyzeBtn").click();
+}).catch(function(err){
+schoolVerified=null;
+setProg(false);
+$("analyzeBtn").disabled=false;
+schoolStatusError(err,"❌ 學校共用版連線預檢失敗，已停止分析、沒有送出照片：");
+toast("學校共用版連線預檢失敗，已停止分析，未送出照片");
+$("s1").scrollIntoView({behavior:"smooth",block:"start"});
+});
+return;}
+else if(aMode!=="template"&&mode==="personal"&&!$("apiKey").value.trim()){
+aMode="template";
+toast("未填入個人金鑰，先用主題範本編寫腳本");}
+$("analyzeBtn").disabled=true;
+var n=photos.length,failed=0;
+function finish(note){
+scriptReady=true;setProg(false);
+$("analyzeBtn").disabled=false;
+showPreview();buildScriptList();buildSocial();
+playOffset=0;drawFrame(0);updateTransport(0);
+toast(note);
+$("s4").scrollIntoView({behavior:"smooth",block:"start"});
+}
+if(aMode==="template"){
+photos.forEach(function(p,i){p.caption=templateCaption(i,n);});
+finish("腳本完成：已用活動主題為 "+n+" 張照片編寫旁白");
+return;
+}
+/* decide which photos go to Gemini */
+var targets=[];
+if(aMode==="batch"){targets=photos.map(function(p,i){return i;});}
+else{
+var count=Math.min(SAMPLE_MAX,n);
+for(var k=0;k<count;k++)targets.push(Math.round(k*(n-1)/Math.max(1,count-1)));
+targets=Array.from(new Set(targets));
+}
+var batches=[];
+for(var b=0;b<targets.length;b+=BATCH)batches.push(targets.slice(b,b+BATCH));
+var results={},proxyAbort=null;
+var chain=Promise.resolve();
+batches.forEach(function(batchIdx,bi){
+chain=chain.then(function(){
+if(proxyAbort)return; /* 共用服務已出錯：停止後續批次，不再消耗共用額度 */
+setProg(true,Math.round(bi/batches.length*100),
+(aMode==="sample"?"抽樣分析中":"逐批分析中")+"：第 "+(bi+1)+" / "+batches.length+
+" 批（每批最多 "+BATCH+" 張，共送出 "+targets.length+" 張代表照）…");
+return analyzeBatch(batchIdx.map(function(i){return photos[i];}))
+.then(function(caps){batchIdx.forEach(function(pi,j){
+if(caps[j])results[pi]=caps[j];});})
+.catch(function(err){failed++;console.warn("batch failed",err);
+if(err&&err.isProxy){proxyAbort=err;schoolVerified=null;}});
+});
+});
+chain.then(function(){
+if(proxyAbort)schoolStatusError(proxyAbort,
+"⚠️ 學校共用服務在分析中途失敗，已停止後續批次（不再消耗共用額度），未分析的照片已用主題範本補上：");
+setProg(true,100,"分析完成，正在把旁白套用到全部 "+n+" 張照片…");
+photos.forEach(function(p,i){
+if(results[i]){p.caption=results[i];return;}
+/* nearest sampled caption + chapter line, so unsampled photos still flow */
+var nearest=targets.reduce(function(best,t){
+return Math.abs(t-i)<Math.abs(best-i)?t:best;},targets[0]);
+p.caption=results[nearest]
+? templateCaption(i,n)
+: templateCaption(i,n);
+});
+finish(proxyAbort
+? "腳本完成（學校共用服務中途失敗，已停止後續批次，未分析照片用範本補上，詳見 Step 1 訊息）"
+: failed
+? "腳本完成（"+failed+" 批分析失敗，已自動用範本補上）"
+: "腳本完成：Gemini 已分析 "+targets.length+" 張照片，旁白套用到全部 "+n+" 張");
+});
+};
+
+/* ---------- preview rendering ---------- */
+function showPreview(){
+$("emptyState").hidden=true;$("screen").hidden=false;
+$("transport").classList.add("show");$("scriptWrap").hidden=false;
+applyRatio();
+}
+function sceneAt(t){
+var s=secPer(),head=cardsOn()?3:0;
+if(cardsOn()&&t<head)return{type:"title",p:t/head};
+var tt=t-head,idx=Math.floor(tt/s);
+if(idx>=photos.length)return{type:"end",p:Math.min(1,(tt-photos.length*s)/3)};
+return{type:"photo",idx:idx,p:(tt-idx*s)/s};
+}
+function wrapText(x,text,maxW){
+var lines=[],line="";
+for(var i=0;i<text.length;i++){
+if(x.measureText(line+text[i]).width>maxW&&line){lines.push(line);line=text[i];}
+else line+=text[i];
+}
+if(line)lines.push(line);
+return lines.slice(0,3);
+}
+function drawCover(x,img,W,H,scale,panX,panY){
+var base=Math.max(W/img.naturalWidth,H/img.naturalHeight)*scale;
+var w=img.naturalWidth*base,h=img.naturalHeight*base;
+x.drawImage(img,(W-w)/2+panX,(H-h)/2+panY,w,h);
+}
+function drawFrame(t){
+var c=$("screen"),x=c.getContext("2d"),W=c.width,H=c.height;
+if(!photos.length){x.fillStyle="#0b1622";x.fillRect(0,0,W,H);return;}
+var sc=sceneAt(t),s=secPer();
+x.fillStyle="#0b1622";x.fillRect(0,0,W,H);
+if(sc.type==="photo"){
+var p=photos[sc.idx],dir=sc.idx%4;
+var zoom=sc.idx%2===0?1.08+0.12*sc.p:1.20-0.12*sc.p;
+var pan=(sc.p-0.5)*W*0.045;
+drawCover(x,p.img,W,H,zoom,dir===0?pan:dir===1?-pan:0,dir===2?pan*0.6:dir===3?-pan*0.6:0);
+/* crossfade into next photo in last 0.5s */
+var remain=s-sc.p*s;
+if(remain<0.5&&sc.idx+1<photos.length){
+x.globalAlpha=1-remain/0.5;
+drawCover(x,photos[sc.idx+1].img,W,H,1.08,0,0);
+x.globalAlpha=1;
+}
+/* top-left school tag */
+x.fillStyle="rgba(10,25,45,.55)";
+var tag="海湖國小",fs=Math.round(W*0.026);
+x.font="800 "+fs+"px 'Noto Sans TC',sans-serif";
+var tw=x.measureText(tag).width+fs*1.4;
+roundRect(x,W*0.03,H*0.035,tw,fs*1.9,fs*0.5);x.fill();
+x.fillStyle="#fff";x.textBaseline="middle";
+x.fillText(tag,W*0.03+fs*0.7,H*0.035+fs*0.98);
+if($("subCheck").checked&&p.caption){
+var sfs=Math.round(W*(W<H?0.045:0.033));
+x.font="800 "+sfs+"px 'Noto Sans TC',sans-serif";
+var lines=wrapText(x,p.caption,W*0.88),lh=sfs*1.45;
+var boxH=lines.length*lh+sfs*0.9,boxY=H-boxH-H*0.045;
+x.fillStyle="rgba(8,18,32,.68)";
+roundRect(x,W*0.04,boxY,W*0.92,boxH,16);x.fill();
+x.fillStyle="#fff";x.textAlign="center";
+lines.forEach(function(ln,i){
+x.fillText(ln,W/2,boxY+sfs*0.45+lh*(i+0.5));});
+x.textAlign="left";
+}
+}else{
+var g=x.createLinearGradient(0,0,W,H);
+g.addColorStop(0,"#2b3a8f");g.addColorStop(.55,"#1668b4");g.addColorStop(1,"#0e8fa8");
+x.fillStyle=g;x.fillRect(0,0,W,H);
+if(photos.length){x.globalAlpha=0.28;
+drawCover(x,sc.type==="title"?photos[0].img:photos[photos.length-1].img,W,H,1.15,0,0);
+x.globalAlpha=1;x.fillStyle="rgba(8,20,45,.45)";x.fillRect(0,0,W,H);}
+x.fillStyle="#fff";x.textAlign="center";x.textBaseline="middle";
+var big=Math.round(W*(W<H?0.085:0.058));
+if(sc.type==="title"){
+x.font="900 "+big+"px 'Noto Sans TC',sans-serif";
+wrapText(x,title(),W*0.86).forEach(function(ln,i,arr){
+x.fillText(ln,W/2,H/2+(i-(arr.length-1)/2)*big*1.35-big*0.4);});
+x.font="700 "+Math.round(big*0.45)+"px 'Noto Sans TC',sans-serif";
+x.fillStyle="rgba(255,255,255,.88)";
+x.fillText("桃園市蘆竹區海湖國小",W/2,H/2+big*1.15);
+}else{
+x.font="900 "+big+"px 'Noto Sans TC',sans-serif";
+x.fillText("謝謝觀賞",W/2,H/2-big*0.5);
+x.font="700 "+Math.round(big*0.45)+"px 'Noto Sans TC',sans-serif";
+x.fillStyle="rgba(255,255,255,.88)";
+x.fillText("海湖國小 · "+title(),W/2,H/2+big*0.55);
+}
+x.textAlign="left";
+}
+/* fade in/out at very start/end */
+var total=totalDuration();
+var fade=Math.min(1,(total-t)/0.4);
+if(fade<1){x.fillStyle="rgba(0,0,0,"+(1-Math.max(0,fade))+")";x.fillRect(0,0,W,H);}
+}
+function roundRect(x,a,b,w,h,r){
+x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);
+x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath();
+}
+function currentTime(){
+if(!playing)return playOffset;
+return Math.min(totalDuration(),playOffset+(performance.now()-playStart)/1000);
+}
+function updateTransport(t){
+var total=totalDuration();
+$("timeFill").style.width=(total?t/total*100:0)+"%";
+$("timeLabel").textContent=fmt(t)+" / "+fmt(total);
+var sc=sceneAt(t);
+$("sceneNow").innerHTML=sc.type==="photo"
+? "第 <b>"+(sc.idx+1)+" / "+photos.length+"</b> 張 · "+escapeHtml(photos[sc.idx].caption||"")
+: (sc.type==="title"?"片頭標題":"片尾感謝卡");
+if($("ttsCheck").checked&&playing&&sc.type==="photo"&&sc.idx!==lastScene){
+speak(photos[sc.idx].caption);
+}
+lastScene=sc.type==="photo"?sc.idx:-1;
+}
+function escapeHtml(s){return s.replace(/[&<>"']/g,function(c){
+return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function speak(text){
+if(!text||!("speechSynthesis" in window))return;
+speechSynthesis.cancel();
+var u=new SpeechSynthesisUtterance(text);u.lang="zh-TW";u.rate=1.05;
+var v=speechSynthesis.getVoices().find(function(v){return /^zh[-_]TW/i.test(v.lang);})||
+speechSynthesis.getVoices().find(function(v){return /^zh/i.test(v.lang);});
+if(v)u.voice=v;
+speechSynthesis.speak(u);
+}
+
+/* ---------- background music (WebAudio synth) ---------- */
+var Music={ctx:null,master:null,timer:null,step:0,nextTime:0,dest:null,
+styles:{happy:{tempo:132,wave:"triangle",chords:[[261.6,329.6,392],[392,493.9,587.3],[440,523.3,659.3],[349.2,440,523.3]]},
+calm:{tempo:76,wave:"sine",chords:[[261.6,329.6,392],[220,261.6,329.6],[174.6,220,261.6],[196,246.9,293.7]]},
+march:{tempo:112,wave:"square",chords:[[261.6,329.6,392],[349.2,440,523.3],[392,493.9,587.3],[261.6,329.6,392]]}},
+start:function(streamDest){
+var style=$("bgmSel").value;if(style==="none")return;
+this.stop();
+var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+this.ctx=new AC();
+this.master=this.ctx.createGain();this.master.gain.value=0.16;
+this.master.connect(this.ctx.destination);
+if(streamDest)this.master.connect(streamDest);
+this.step=0;this.nextTime=this.ctx.currentTime+0.06;
+var self=this,cfg=this.styles[style],beat=60/cfg.tempo;
+function note(freq,when,dur,vol){
+var o=self.ctx.createOscillator(),g=self.ctx.createGain();
+o.type=cfg.wave;o.frequency.value=freq;
+g.gain.setValueAtTime(0,when);
+g.gain.linearRampToValueAtTime(vol,when+0.03);
+g.gain.exponentialRampToValueAtTime(0.001,when+dur);
+o.connect(g);g.connect(self.master);o.start(when);o.stop(when+dur+0.05);
+}
+this.timer=setInterval(function(){
+while(self.nextTime<self.ctx.currentTime+0.35){
+var bar=Math.floor(self.step/4)%cfg.chords.length,beatInBar=self.step%4;
+var chord=cfg.chords[bar];
+if(beatInBar===0)chord.forEach(function(f){note(f/2,self.nextTime,beat*3.6,0.5);});
+note(chord[self.step%3]*2,self.nextTime,beat*0.95,0.32);
+if(style!=="calm"&&beatInBar%2===0)note(chord[0]*4,self.nextTime+beat/2,beat*0.5,0.12);
+self.nextTime+=beat;self.step++;
+}
+},120);
+},
+stop:function(){
+if(this.timer)clearInterval(this.timer);this.timer=null;
+if(this.ctx){var c=this.ctx;this.ctx=null;c.close().catch(function(){});}
+}};
+
+/* ---------- playback ---------- */
+function play(fromSec){
+if(!scriptReady)return;
+playOffset=fromSec!=null?fromSec:playOffset;
+if(playOffset>=totalDuration()-0.05)playOffset=0;
+playing=true;lastScene=-1;playStart=performance.now();
+$("playBtn").textContent="⏸ 暫停";
+Music.start(null);
+cancelAnimationFrame(rafId);
+(function loop(){
+if(!playing)return;
+var t=currentTime();
+drawFrame(t);updateTransport(t);
+if(t>=totalDuration()){stopPlayback();playOffset=0;drawFrame(0);updateTransport(0);
+toast("預覽播放完成");return;}
+rafId=requestAnimationFrame(loop);
+})();
+}
+function stopPlayback(){
+if(playing)playOffset=currentTime();
+playing=false;cancelAnimationFrame(rafId);
+$("playBtn").textContent="▶ 播放預覽";
+Music.stop();
+if("speechSynthesis" in window)speechSynthesis.cancel();
+}
+$("playBtn").onclick=function(){playing?stopPlayback():play();};
+$("restartBtn").onclick=function(){play(0);};
+$("timeline").addEventListener("click",function(e){
+if(!scriptReady||exporting)return;
+var r=this.getBoundingClientRect();
+var t=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*totalDuration();
+if(playing)play(t);else{playOffset=t;drawFrame(t);updateTransport(t);}
+});
+$("subCheck").onchange=function(){if(scriptReady)drawFrame(currentTime());};
+
+/* ---------- script editor ---------- */
+function buildScriptList(){
+var box=$("scriptList");box.innerHTML="";
+photos.forEach(function(p,i){
+var d=document.createElement("div");d.className="script-item";
+d.innerHTML='<img alt=""><div class="body"><div class="cap">第 '+(i+1)+' 張</div>'+
+'<textarea rows="2" aria-label="第 '+(i+1)+' 張旁白"></textarea></div>';
+d.querySelector("img").src=p.url;
+var ta=d.querySelector("textarea");ta.value=p.caption||"";
+ta.addEventListener("input",function(){p.caption=ta.value;
+if(!playing)drawFrame(currentTime());});
+box.appendChild(d);
+});
+}
+
+/* ---------- export ---------- */
+$("exportBtn").onclick=function(){
+if(!scriptReady||exporting)return;
+if(!window.MediaRecorder||!$("screen").captureStream){
+toast("這個瀏覽器不支援影片匯出，請改用 Chrome 或 Edge");return;}
+stopPlayback();exporting=true;exportCancel=false;
+var scale=parseFloat($("qualitySel").value),c=$("screen");
+var baseW=c.width,baseH=c.height;
+c.width=Math.round(baseW*scale/2)*2;c.height=Math.round(baseH*scale/2)*2;
+var stream=c.captureStream(30);
+var audioDest=null;
+if($("bgmSel").value!=="none"){
+/* Music creates its own ctx; prepare a stream destination inside it via callback hack:
+start music first with a placeholder, then rebuild properly below */
+}
+/* start music with stream destination */
+var AC=window.AudioContext||window.webkitAudioContext;
+if($("bgmSel").value!=="none"&&AC){
+/* temporary ctx only to create destination is wrong; instead let Music own it */
+Music.start(null);
+if(Music.ctx){
+audioDest=Music.ctx.createMediaStreamDestination();
+Music.master.connect(audioDest);
+audioDest.stream.getAudioTracks().forEach(function(tr){stream.addTrack(tr);});
+}
+}
+var mimes=["video/mp4;codecs=avc1,mp4a","video/webm;codecs=vp9,opus",
+"video/webm;codecs=vp8,opus","video/webm","video/mp4"];
+var mime=mimes.find(function(m){return MediaRecorder.isTypeSupported(m);})||"";
+var rec;
+try{rec=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:6000000}:undefined);}
+catch(e){toast("匯出啟動失敗："+e.message);cleanup();return;}
+var chunks=[];
+rec.ondataavailable=function(e){if(e.data.size)chunks.push(e.data);};
+var total=totalDuration(),startAt=performance.now();
+$("exportBtn").disabled=true;$("analyzeBtn").disabled=true;
+$("cancelExportBtn").hidden=false;
+$("exportResult").classList.remove("show");
+$("exportProg").classList.add("show");
+rec.onstop=function(){
+Music.stop();exporting=false;
+c.width=baseW;c.height=baseH;drawFrame(0);updateTransport(0);
+$("exportBtn").disabled=false;$("analyzeBtn").disabled=photos.length===0;
+$("cancelExportBtn").hidden=true;$("exportProg").classList.remove("show");
+if(exportCancel){toast("已取消匯出");return;}
+var type=mime.split(";")[0]||"video/webm";
+var ext=type.indexOf("mp4")>=0?"mp4":"webm";
+var blob=new Blob(chunks,{type:type});
+var url=URL.createObjectURL(blob);
+var name="海湖國小-"+title().replace(/[\\/:*?"<>|]/g,"")+"."+ext;
+var link=$("downloadLink");link.href=url;link.download=name;
+link.textContent="下載影片檔（"+(blob.size/1048576).toFixed(1)+" MB · "+ext.toUpperCase()+"）";
+$("exportVideo").src=url;
+$("exportResult").classList.add("show");
+toast("匯出完成，可以下載影片了");
+};
+function cleanup(){exporting=false;c.width=baseW;c.height=baseH;Music.stop();}
+rec.start(500);
+(function loop(){
+if(exportCancel){rec.stop();return;}
+var t=(performance.now()-startAt)/1000;
+drawFrame(Math.min(t,total));updateTransport(Math.min(t,total));
+var pct=Math.min(100,Math.round(t/total*100));
+$("exportFill").style.width=pct+"%";
+$("exportTxt").textContent="匯出中… "+pct+"%（已錄製 "+fmt(t)+" / 共 "+fmt(total)+
+"，剩餘約 "+fmt(Math.max(0,total-t))+"，請保持分頁在前景）";
+if(t>=total){rec.stop();return;}
+requestAnimationFrame(loop);
+})();
+};
+$("cancelExportBtn").onclick=function(){exportCancel=true;};
+
+/* ---------- step 5 social copy ---------- */
+function buildSocial(){
+var n=photos.length,d=desc();
+var caps=photos.filter(function(p){return p.caption;})
+.filter(function(_,i){return i%Math.max(1,Math.floor(n/4))===0;}).slice(0,4)
+.map(function(p){return "・"+p.caption;}).join("\n");
+var tags="#海湖國小 #桃園市蘆竹區 #"+title().replace(/\s+/g,"")+" #學習紀錄 #校園生活";
+$("socialText").value=
+"🎉精彩回顧 🎉\n\n"+
+(d?d+"\n\n":"")+
+"這次活動共留下 "+n+" 張珍貴照片，我們把它們剪輯成一支影片，邀請家長與朋友一起回顧孩子們的學習歷程：\n"+
+caps+"\n\n"+
+"感謝老師們的用心規劃，也謝謝每一位認真參與的孩子。歡迎按讚、留言，給孩子們最大的鼓勵！💛\n\n"+tags;
+$("socialHint").style.display="none";
+$("socialOut").classList.add("show");
+}
+$("regenSocialBtn").onclick=buildSocial;
+$("copySocialBtn").onclick=function(){
+var txt=$("socialText").value;
+function done(){toast("文案已複製，貼到粉絲專頁或群組即可");}
+if(navigator.clipboard&&navigator.clipboard.writeText){
+navigator.clipboard.writeText(txt).then(done).catch(function(){fallback();});
+}else fallback();
+function fallback(){$("socialText").select();
+try{document.execCommand("copy");done();}
+catch(e){toast("複製失敗，請長按選取文案手動複製");}}
+};
+$("dlScriptBtn").onclick=function(){
+var s=secPer(),head=cardsOn()?3:0;
+function srtTime(sec){var ms=Math.round((sec%1)*1000);sec=Math.floor(sec);
+var h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),ss=sec%60;
+function p(v,l){return String(v).padStart(l||2,"0");}
+return p(h)+":"+p(m)+":"+p(ss)+","+p(ms,3);}
+var srt=photos.map(function(p,i){
+var a=head+i*s;
+return (i+1)+"\n"+srtTime(a)+" --> "+srtTime(a+s)+"\n"+(p.caption||"")+"\n";
+}).join("\n");
+var txt="活動名稱："+title()+"\n照片張數："+photos.length+" 張，每張 "+s+
+" 秒，總長約 "+fmt(totalDuration())+"\n\n旁白腳本：\n"+
+photos.map(function(p,i){return (i+1)+". "+(p.caption||"");}).join("\n")+
+"\n\n----- SRT 字幕檔內容 -----\n"+srt;
+var blob=new Blob([txt],{type:"text/plain;charset=utf-8"});
+var a=document.createElement("a");
+a.href=URL.createObjectURL(blob);
+a.download="海湖國小-"+title().replace(/[\\/:*?"<>|]/g,"")+"-腳本與字幕.txt";
+a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},4000);
+toast("腳本與字幕檔已下載");
+};
+
+updateEstimate();
+})();
+</script>
+</body>
+</html>
