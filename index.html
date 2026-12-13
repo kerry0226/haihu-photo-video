@@ -353,8 +353,9 @@ font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;word-break:brea
 
 <label class="f" for="modelSel">分析模型（學校共用版與個人金鑰共用此設定）</label>
 <select id="modelSel">
-<option value="gemini-3.5-flash-lite" selected>Gemini 3.5 Flash-Lite（推薦，更快、更省額度）</option>
-<option value="gemini-3.8-flash">Gemini 3.8 Flash（品質優先）</option>
+<option value="gemini-3.5-flash-lite" selected>Gemini 3.5 Flash-Lite（推薦，新用戶可用）</option>
+<option value="gemini-3.1-flash-lite">Gemini 3.1 Flash-Lite</option>
+<option value="gemini-2.5-flash">Gemini 2.5 Flash（舊用戶限定，新用戶已下架）</option>
 </select>
 </section>
 
@@ -571,6 +572,7 @@ font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;word-break:brea
 <div class="admin-box">
 <h4>🛠️ 管理員工具（程式碼與公告）</h4>
 <p>Apps Script 版最適合學校（免架站、免信用卡）。若學校已有 Cloudflare 帳號，也可以用 Worker 版，速度較快；兩者與本頁的溝通格式相同，擇一部署即可。</p>
+<p><b>後端程式碼版本 v3-model：</b>Gemini 2.5 Flash 已對新用戶下架，預設模型改為 Gemini 3.5 Flash-Lite（白名單另含 3.1 Flash-Lite 與舊用戶的 2.5 Flash）；讀取 <code class="inline">GEMINI_API_KEY</code>／<code class="inline">SCHOOL_CODE</code> 後會自動去除前後空白（貼上金鑰夾帶空白或換行時，個人模式可用、共用版卻失敗，就是這個原因）；Gemini 回錯誤時，錯誤訊息會附上模型、金鑰長度與 SHA-256 指紋前 8 碼，方便確認後端實際送出的是哪支金鑰，不會洩漏金鑰本身。更新後請在 Apps Script「管理部署作業 → 編輯 → 新版本 → 部署」，再開啟服務網址確認回應含 <code class="inline">version: "v3-model"</code>，代表新版已生效；只貼上程式碼但沒部署新版本，舊網址仍跑舊程式。</p>
 <div class="row-btns" style="margin-top:0">
 <button class="btn primary" id="copyAppsBtn" type="button">複製 Apps Script 程式碼</button>
 <button class="btn" id="dlAppsBtn" type="button">下載 Code.gs</button>
@@ -790,7 +792,7 @@ $("testKeyBtn").onclick=function(){
 var key=$("apiKey").value.trim();
 if(!key){keyStatus("尚未填入金鑰：請先照下方教學申請，或改用學校共用版／免金鑰範本。","info");return;}
 keyStatus("連線測試中…","info");$("testKeyBtn").disabled=true;
-geminiCall(key,[{text:"請只回覆兩個字：成功"}],30).then(function(txt){
+geminiCall(key,[{text:"請只回覆兩個字：成功"}],256).then(function(txt){
 keyStatus("✅ 連線成功，Gemini 已回覆：「"+txt.trim().slice(0,20)+"」可以開始分析照片。","ok");
 }).catch(function(err){
 keyStatus("❌ 連線失敗："+err.message+"（請確認金鑰完整複製、模型可用，常見錯誤見下方教學）","bad");
@@ -799,7 +801,7 @@ keyStatus("❌ 連線失敗："+err.message+"（請確認金鑰完整複製、�
 $("testSchoolBtn").onclick=function(){
 schoolStatus("連線測試中…","info");$("testSchoolBtn").disabled=true;
 Promise.resolve().then(function(){
-return proxyCall([{text:"請只回覆兩個字：成功"}],30);
+return proxyCall([{text:"請只回覆兩個字：成功"}],256);
 }).then(function(txt){
 markSchoolVerified();
 schoolStatus("✅ 學校共用服務連線成功，Gemini 已回覆：「"+txt.trim().slice(0,20)+"」老師不用金鑰，可以直接上傳照片分析。","ok");
@@ -811,23 +813,28 @@ schoolStatusError(err);
 
 /* ---------- teacher guide / admin tools ---------- */
 var APPS_SCRIPT_CODE=`// 海湖國小照片轉影片產生器 — 學校共用後端（Google Apps Script）
+// 版本：v3-model（讀取指令碼屬性後自動去除前後空白；Gemini 錯誤附不洩漏金鑰的診斷）
 // 設定方式：
 // 1. 專案設定（齒輪）→ 指令碼屬性，新增 GEMINI_API_KEY（學校金鑰）與 SCHOOL_CODE（自訂學校代碼）
 //    可選：MAX_PER_DAY（每日請求上限，預設 300）
 // 2. 部署 → 新增部署作業 → 網路應用程式；執行身分「我」、存取權「所有人」
+//    更新程式碼後必須「管理部署作業 → 編輯 → 新版本 → 部署」，/exec 網址才會套用新版；
+//    開啟 /exec 應看到 version: "v3-model"，代表新版已生效。
 // 3. 把產生的 /exec 網址填回產生器 Step 1，老師只需輸入學校代碼
 function doGet() {
-  return json_({ ok: true, service: "haihu-photo-video", message: "學校共用服務運作中" });
+  return json_({ ok: true, service: "haihu-photo-video", version: "v3-model", message: "學校共用服務運作中" });
 }
 function doPost(e) {
   try {
     var body = JSON.parse((e.postData && e.postData.contents) || "{}");
     var props = PropertiesService.getScriptProperties();
-    var key = props.getProperty("GEMINI_API_KEY");
-    var code = props.getProperty("SCHOOL_CODE");
+    // 貼上屬性值時容易夾帶前後空白或換行，個人金鑰模式前端會 trim，後端也必須 trim，
+    // 否則同一支金鑰在個人模式可用、學校共用卻被 Gemini 當成另一支（或無效）金鑰。
+    var key = String(props.getProperty("GEMINI_API_KEY") || "").trim();
+    var code = String(props.getProperty("SCHOOL_CODE") || "").trim();
     if (!key || !code) return json_({ ok: false, error: "後端尚未設定 GEMINI_API_KEY 或 SCHOOL_CODE" });
-    if (body.schoolCode !== code) return json_({ ok: false, error: "學校代碼不正確，請向資訊組確認" });
-    var models = { "gemini-3.5-flash-lite": 1, "gemini-3.8-flash": 1 };
+    if (String(body.schoolCode || "").trim() !== code) return json_({ ok: false, error: "學校代碼不正確，請向資訊組確認" });
+    var models = { "gemini-3.5-flash-lite": 1, "gemini-3.1-flash-lite": 1, "gemini-2.5-flash": 1 };
     var model = models[body.model] ? body.model : "gemini-3.5-flash-lite";
     var parts = body.parts || [];
     if (!parts.length || parts.length > 9) return json_({ ok: false, error: "請求格式不正確" });
@@ -853,7 +860,13 @@ function doPost(e) {
     );
     var data = JSON.parse(resp.getContentText() || "{}");
     if (resp.getResponseCode() !== 200) {
-      return json_({ ok: false, error: (data.error && data.error.message) || ("Gemini 回應 " + resp.getResponseCode()) });
+      // 附上不洩漏金鑰的診斷：模型、金鑰長度與 SHA-256 指紋前 8 碼。
+      // 管理員可據此確認後端實際送出的金鑰是否與預期一致（長度/指紋變了代表屬性值不同），
+      // 絕不回傳金鑰本身或學校代碼。
+      var diag = "（後端診斷 v3-model：model=" + model +
+        "，金鑰長度=" + key.length +
+        "，金鑰 SHA-256 指紋前8碼=" + keyFingerprint_(key) + "）";
+      return json_({ ok: false, error: ((data.error && data.error.message) || ("Gemini 回應 " + resp.getResponseCode())) + diag });
     }
     var cand = data.candidates && data.candidates[0];
     var text = cand && cand.content && cand.content.parts
@@ -864,28 +877,41 @@ function doPost(e) {
     return json_({ ok: false, error: String((err && err.message) || err) });
   }
 }
+function keyFingerprint_(key) {
+  var digest = Utilities.computeDigest(
+    Utilities.DigestAlgorithm.SHA_256, key, Utilities.Charset.UTF_8);
+  var hex = "";
+  for (var i = 0; i < digest.length; i++) {
+    var b = (digest[i] + 256) % 256;
+    hex += (b < 16 ? "0" : "") + b.toString(16);
+  }
+  return hex.slice(0, 8);
+}
 function json_(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj))
     .setMimeType(ContentService.MimeType.JSON);
 }
 `;
 var WORKER_CODE=`// 海湖國小照片轉影片產生器 — 學校共用後端（Cloudflare Worker）
+// 版本：v3-model（讀取 Secret 後自動去除前後空白；Gemini 錯誤附不洩漏金鑰的診斷）
 // 設定方式：Worker → Settings → Variables and Secrets，新增兩個 Secret：
 //   GEMINI_API_KEY（學校金鑰）、SCHOOL_CODE（自訂學校代碼）
 // 部署後把 Worker 網址填回產生器 Step 1，老師只需輸入學校代碼。
 export default {
   async fetch(request, env) {
     if (request.method === "OPTIONS") return json_({ ok: true });
-    if (request.method === "GET") return json_({ ok: true, service: "haihu-photo-video" });
+    if (request.method === "GET") return json_({ ok: true, service: "haihu-photo-video", version: "v3-model", message: "學校共用服務運作中" });
     if (request.method !== "POST") return json_({ ok: false, error: "只接受 POST" }, 405);
     var body;
     try { body = await request.json(); }
     catch (e) { return json_({ ok: false, error: "請求格式不正確" }, 400); }
-    if (!env.GEMINI_API_KEY || !env.SCHOOL_CODE)
+    var key = String(env.GEMINI_API_KEY || "").trim();
+    var code = String(env.SCHOOL_CODE || "").trim();
+    if (!key || !code)
       return json_({ ok: false, error: "後端尚未設定 GEMINI_API_KEY 或 SCHOOL_CODE" }, 500);
-    if (body.schoolCode !== env.SCHOOL_CODE)
+    if (String(body.schoolCode || "").trim() !== code)
       return json_({ ok: false, error: "學校代碼不正確，請向資訊組確認" }, 403);
-    var models = { "gemini-3.5-flash-lite": 1, "gemini-3.8-flash": 1 };
+    var models = { "gemini-3.5-flash-lite": 1, "gemini-3.1-flash-lite": 1, "gemini-2.5-flash": 1 };
     var model = models[body.model] ? body.model : "gemini-3.5-flash-lite";
     var parts = body.parts || [];
     if (!parts.length || parts.length > 9)
@@ -894,7 +920,7 @@ export default {
       "https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent",
       {
         method: "POST",
-        headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
+        headers: { "Content-Type": "application/json", "x-goog-api-key": key },
         body: JSON.stringify({
           contents: [{ parts: parts }],
           generationConfig: { temperature: 0.7, maxOutputTokens: Math.min(Number(body.maxOutputTokens) || 2048, 4096) }
@@ -902,8 +928,12 @@ export default {
       }
     );
     var data = await resp.json().catch(function () { return {}; });
-    if (!resp.ok)
-      return json_({ ok: false, error: (data.error && data.error.message) || ("Gemini 回應 " + resp.status) }, 502);
+    if (!resp.ok) {
+      var diag = "（後端診斷 v3-model：model=" + model +
+        "，金鑰長度=" + key.length +
+        "，金鑰 SHA-256 指紋前8碼=" + (await keyFingerprint_(key)) + "）";
+      return json_({ ok: false, error: ((data.error && data.error.message) || ("Gemini 回應 " + resp.status)) + diag }, 502);
+    }
     var cand = data.candidates && data.candidates[0];
     var text = cand && cand.content && cand.content.parts
       ? cand.content.parts.map(function (p) { return p.text || ""; }).join("") : "";
@@ -911,6 +941,11 @@ export default {
     return json_({ ok: true, text: text });
   }
 };
+async function keyFingerprint_(key) {
+  var buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(key));
+  return Array.from(new Uint8Array(buf))
+    .map(function (b) { return b.toString(16).padStart(2, "0"); }).join("").slice(0, 8);
+}
 function json_(obj, status) {
   return new Response(JSON.stringify(obj), {
     status: status || 200,
@@ -953,7 +988,7 @@ $("dlTeacherGuideBtn").onclick=function(){
 downloadText("海湖國小-老師申請金鑰教學.txt",teacherGuideText());
 toast("教學說明檔已下載");};
 $("copyAppsBtn").onclick=function(){
-copyText(APPS_SCRIPT_CODE,"Apps Script 程式碼已複製，貼到 script.google.com 新專案即可");};
+copyText(APPS_SCRIPT_CODE,"Apps Script 程式碼（v3-model）已複製，貼上後記得部署新版本");};
 $("dlAppsBtn").onclick=function(){
 downloadText("Code.gs",APPS_SCRIPT_CODE);toast("Code.gs 已下載");};
 $("copyWorkerBtn").onclick=function(){
@@ -1199,7 +1234,7 @@ schoolStatus("學校共用版連線預檢中…","info");
 var pfEndpoint=$("proxyUrl").value.trim(),pfCode=$("schoolCode").value.trim(),
 pfModel=$("modelSel").value;
 Promise.resolve().then(function(){
-return proxyCall([{text:"請只回覆兩個字：成功"}],30);
+return proxyCall([{text:"請只回覆兩個字：成功"}],256);
 }).then(function(){
 if($("proxyUrl").value.trim()===pfEndpoint&&
 $("schoolCode").value.trim()===pfCode&&$("modelSel").value===pfModel){
