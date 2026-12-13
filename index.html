@@ -353,9 +353,8 @@ font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;word-break:brea
 
 <label class="f" for="modelSel">分析模型（學校共用版與個人金鑰共用此設定）</label>
 <select id="modelSel">
-<option value="gemini-2.5-flash" selected>Gemini 2.5 Flash（推薦，速度與品質平衡）</option>
-<option value="gemini-2.5-flash-lite">Gemini 2.5 Flash-Lite（更快、更省額度）</option>
-<option value="gemini-2.0-flash">Gemini 2.0 Flash</option>
+<option value="gemini-3.5-flash-lite" selected>Gemini 3.5 Flash-Lite（推薦，更快、更省額度）</option>
+<option value="gemini-3.8-flash">Gemini 3.8 Flash（品質優先）</option>
 </select>
 </section>
 
@@ -828,8 +827,8 @@ function doPost(e) {
     var code = props.getProperty("SCHOOL_CODE");
     if (!key || !code) return json_({ ok: false, error: "後端尚未設定 GEMINI_API_KEY 或 SCHOOL_CODE" });
     if (body.schoolCode !== code) return json_({ ok: false, error: "學校代碼不正確，請向資訊組確認" });
-    var models = { "gemini-2.5-flash": 1, "gemini-2.5-flash-lite": 1, "gemini-2.0-flash": 1 };
-    var model = models[body.model] ? body.model : "gemini-2.5-flash";
+    var models = { "gemini-3.5-flash-lite": 1, "gemini-3.8-flash": 1 };
+    var model = models[body.model] ? body.model : "gemini-3.5-flash-lite";
     var parts = body.parts || [];
     if (!parts.length || parts.length > 9) return json_({ ok: false, error: "請求格式不正確" });
     var cache = CacheService.getScriptCache();
@@ -886,8 +885,8 @@ export default {
       return json_({ ok: false, error: "後端尚未設定 GEMINI_API_KEY 或 SCHOOL_CODE" }, 500);
     if (body.schoolCode !== env.SCHOOL_CODE)
       return json_({ ok: false, error: "學校代碼不正確，請向資訊組確認" }, 403);
-    var models = { "gemini-2.5-flash": 1, "gemini-2.5-flash-lite": 1, "gemini-2.0-flash": 1 };
-    var model = models[body.model] ? body.model : "gemini-2.5-flash";
+    var models = { "gemini-3.5-flash-lite": 1, "gemini-3.8-flash": 1 };
+    var model = models[body.model] ? body.model : "gemini-3.5-flash-lite";
     var parts = body.parts || [];
     if (!parts.length || parts.length > 9)
       return json_({ ok: false, error: "請求格式不正確" }, 400);
